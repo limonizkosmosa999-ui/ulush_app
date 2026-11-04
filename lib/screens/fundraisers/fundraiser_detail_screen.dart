@@ -1,0 +1,530 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_sizes.dart';
+import '../../core/constants/app_text_styles.dart';
+import '../../models/fundraiser.dart';
+import '../../shared/widgets/app_back_button.dart';
+import '../../shared/widgets/app_network_or_asset_image.dart';
+import 'payment_screen.dart';
+
+class FundraiserDetailScreen extends StatefulWidget {
+  final Fundraiser fundraiser;
+
+  const FundraiserDetailScreen({
+    super.key,
+    required this.fundraiser,
+  });
+
+  @override
+  State<FundraiserDetailScreen> createState() => _FundraiserDetailScreenState();
+}
+
+class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
+  static const List<int> _amountOptions = [100, 300, 500];
+
+  int _amount = 300;
+  bool _isCustomAmount = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final fundraiser = widget.fundraiser;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p8,
+                AppSizes.p20,
+                AppSizes.p12,
+              ),
+              child: Row(
+                children: [
+                  const AppBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Сбор',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.h2.copyWith(fontSize: 18.0),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 40.0,
+                    height: 40.0,
+                    child: IconButton(
+                      tooltip: 'Поделиться',
+                      onPressed: _shareFundraiser,
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.card,
+                        foregroundColor: AppColors.ink,
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: const Icon(Icons.ios_share_rounded, size: 19.0),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.p20,
+                  0,
+                  AppSizes.p20,
+                  AppSizes.p20,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHero(fundraiser),
+                    const SizedBox(height: AppSizes.p16),
+                    Text(
+                      fundraiser.title,
+                      style: AppTextStyles.h1.copyWith(
+                        fontSize: 21.0,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.p2),
+                    Text(
+                      fundraiser.subtitle,
+                      style: AppTextStyles.bodySmallSoft,
+                    ),
+                    const SizedBox(height: AppSizes.p12),
+                    _buildFoundationCard(fundraiser),
+                    const SizedBox(height: AppSizes.p12),
+                    _buildProgress(fundraiser),
+                    const SizedBox(height: AppSizes.p20),
+                    Text(
+                      'Что купит фонд',
+                      style: AppTextStyles.h2.copyWith(fontSize: 17.0),
+                    ),
+                    const SizedBox(height: AppSizes.p8),
+                    _buildBudget(fundraiser),
+                    const SizedBox(height: AppSizes.p20),
+                    Text(
+                      'Что будет дальше',
+                      style: AppTextStyles.h2.copyWith(fontSize: 17.0),
+                    ),
+                    const SizedBox(height: AppSizes.p8),
+                    _buildNextSteps(fundraiser),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _buildDonationBar(),
+    );
+  }
+
+  Widget _buildHero(Fundraiser fundraiser) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+      child: SizedBox(
+        height: 160.0,
+        width: double.infinity,
+        child: AppNetworkOrAssetImage(
+          imagePath: fundraiser.imagePath,
+          fit: BoxFit.cover,
+          fallbackIcon: Icons.volunteer_activism_outlined,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFoundationCard(Fundraiser fundraiser) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.p12,
+        vertical: AppSizes.p10,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(AppSizes.smallRadius + 4),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 17.0,
+            backgroundColor: AppColors.green,
+            child: Text(
+              fundraiser.foundationInitial,
+              style: AppTextStyles.h3.copyWith(color: AppColors.white),
+            ),
+          ),
+          const SizedBox(width: AppSizes.p10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Фонд «${fundraiser.foundationName}»',
+                  style: AppTextStyles.h3.copyWith(fontSize: 13.0),
+                ),
+                const SizedBox(height: AppSizes.p2),
+                Text(
+                  '✓ Проверенный фонд · '
+                  '${_formatReportCount(fundraiser.reportCount)}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.green,
+                    fontSize: 11.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProgress(Fundraiser fundraiser) {
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSizes.pillRadius),
+          child: SizedBox(
+            height: 9.0,
+            child: LinearProgressIndicator(
+              value: fundraiser.progressRatio,
+              backgroundColor: AppColors.line,
+              color: AppColors.green,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSizes.p6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Собрано ${_formatAmount(fundraiser.collectedAmount)} сом',
+              style: AppTextStyles.h3.copyWith(fontSize: 13.0),
+            ),
+            Text(
+              'из ${_formatAmount(fundraiser.targetAmount)} · '
+              '${fundraiser.donorCount} человек',
+              style: AppTextStyles.bodySmallSoft.copyWith(fontSize: 11.0),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBudget(Fundraiser fundraiser) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.p12,
+        vertical: AppSizes.p4,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.kit,
+        borderRadius: BorderRadius.circular(AppSizes.smallRadius + 4),
+      ),
+      child: Column(
+        children: [
+          for (var index = 0; index < fundraiser.budget.length; index++) ...[
+            if (index > 0) const Divider(height: 1.0, color: Color(0xFFCCE4F1)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.p10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      fundraiser.budget[index].title,
+                      style: AppTextStyles.body.copyWith(fontSize: 13.0),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.p8),
+                  Text(
+                    _formatAmount(fundraiser.budget[index].amount),
+                    style: AppTextStyles.h3.copyWith(fontSize: 13.0),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNextSteps(Fundraiser fundraiser) {
+    return Column(
+      children: [
+        for (var index = 0; index < fundraiser.nextSteps.length; index++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSizes.p8),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 13.0,
+                  backgroundColor:
+                      index == 0 ? AppColors.green : AppColors.card,
+                  child: Text(
+                    '${index + 1}',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: index == 0 ? AppColors.white : AppColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSizes.p10),
+                Expanded(
+                  child: Text(
+                    fundraiser.nextSteps[index],
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 12.5,
+                      color: index == 0 ? AppColors.ink : AppColors.inkSoft,
+                      fontWeight:
+                          index == 0 ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildDonationBar() {
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.p16,
+          AppSizes.p8,
+          AppSizes.p16,
+          AppSizes.p10,
+        ),
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          border: Border(top: BorderSide(color: AppColors.line)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                for (var index = 0; index < _amountOptions.length; index++) ...[
+                  if (index > 0) const SizedBox(width: AppSizes.p8),
+                  Expanded(
+                    child: _AmountOption(
+                      label: '${_amountOptions[index]}',
+                      selected:
+                          !_isCustomAmount && _amount == _amountOptions[index],
+                      onTap: () => setState(() {
+                        _amount = _amountOptions[index];
+                        _isCustomAmount = false;
+                      }),
+                    ),
+                  ),
+                ],
+                const SizedBox(width: AppSizes.p8),
+                Expanded(
+                  child: _AmountOption(
+                    label: 'Своя',
+                    selected: _isCustomAmount,
+                    onTap: _selectCustomAmount,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.p8),
+            SizedBox(
+              width: double.infinity,
+              height: 46.0,
+              child: FilledButton(
+                onPressed: _openPayment,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.green,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppSizes.smallRadius + 4),
+                  ),
+                ),
+                child: Text(
+                  'Помочь ${_formatAmount(_amount)} сом',
+                  style: AppTextStyles.button.copyWith(
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _selectCustomAmount() async {
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (_) => const _CustomAmountDialog(),
+    );
+
+    if (amount != null && mounted) {
+      setState(() {
+        _amount = amount;
+        _isCustomAmount = true;
+      });
+    }
+  }
+
+  Future<void> _shareFundraiser() async {
+    await Clipboard.setData(ClipboardData(text: widget.fundraiser.title));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Название сбора скопировано')),
+      );
+  }
+
+  void _openPayment() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PaymentScreen(
+          fundraiser: widget.fundraiser,
+          amount: _amount,
+        ),
+      ),
+    );
+  }
+}
+
+class _CustomAmountDialog extends StatefulWidget {
+  const _CustomAmountDialog();
+
+  @override
+  State<_CustomAmountDialog> createState() => _CustomAmountDialogState();
+}
+
+class _CustomAmountDialogState extends State<_CustomAmountDialog> {
+  final TextEditingController _controller = TextEditingController();
+  String? _validationError;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Своя сумма'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        onChanged: (_) {
+          if (_validationError != null) {
+            setState(() => _validationError = null);
+          }
+        },
+        decoration: const InputDecoration(
+          hintText: 'Сумма в сомах',
+          suffixText: 'сом',
+        ).copyWith(errorText: _validationError),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Отмена'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final amount = int.tryParse(_controller.text);
+            if (amount != null && amount > 0) {
+              Navigator.pop(context, amount);
+            } else {
+              setState(() {
+                _validationError = 'Введите сумму больше нуля';
+              });
+            }
+          },
+          child: const Text('Выбрать'),
+        ),
+      ],
+    );
+  }
+}
+
+class _AmountOption extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _AmountOption({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.kit,
+      borderRadius: BorderRadius.circular(AppSizes.smallRadius),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.smallRadius),
+        child: Container(
+          alignment: Alignment.center,
+          height: 36.0,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: selected ? AppColors.blue : Colors.transparent,
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(AppSizes.smallRadius),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyles.h3.copyWith(fontSize: 13.0),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _formatAmount(int amount) {
+  final digits = amount.toString();
+  final formatted = StringBuffer();
+  for (var index = 0; index < digits.length; index++) {
+    if (index > 0 && (digits.length - index) % 3 == 0) {
+      formatted.write(' ');
+    }
+    formatted.write(digits[index]);
+  }
+  return formatted.toString();
+}
+
+String _formatReportCount(int count) {
+  final lastTwoDigits = count % 100;
+  final lastDigit = count % 10;
+
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
+    return '$count отчётов';
+  }
+  if (lastDigit == 1) {
+    return '$count отчёт';
+  }
+  if (lastDigit >= 2 && lastDigit <= 4) {
+    return '$count отчёта';
+  }
+  return '$count отчётов';
+}
