@@ -11,7 +11,14 @@ import 'widgets/fundraiser_card.dart';
 import 'widgets/header.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final bool isAuthenticated;
+  final bool isFoundationAccount;
+
+  const HomeScreen({
+    super.key,
+    this.isAuthenticated = false,
+    this.isFoundationAccount = false,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -51,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               HomeHeader(
+                isAuthenticated: widget.isAuthenticated,
+                isFoundationAccount: widget.isFoundationAccount,
                 onSearchChanged: (value) =>
                     setState(() => _searchQuery = value),
               ),

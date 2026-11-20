@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ulush/screens/fundraisers/fundraiser_detail_screen.dart';
 import 'package:ulush/screens/fundraisers/payment_screen.dart';
+import 'package:ulush/screens/fundraisers/payment_failure_screen.dart';
 import 'package:ulush/screens/fundraisers/payment_success_screen.dart';
 import 'package:ulush/screens/home/home_screen.dart';
 import 'package:ulush/screens/home/widgets/fundraiser_card.dart';
@@ -61,41 +62,47 @@ void main() {
     expect(find.byType(PaymentScreen), findsOneWidget);
     expect(find.text('Оплата'), findsOneWidget);
     expect(find.text('300 сом'), findsOneWidget);
-    expect(find.text('Банковская карта'), findsOneWidget);
-    expect(find.text('MBank'), findsOneWidget);
-    expect(find.text('О!Деньги'), findsOneWidget);
-    expect(find.text('Optima Bank'), findsOneWidget);
-    expect(find.text('+9 сом, чтобы фонд получил все 300'), findsOneWidget);
-    expect(find.text('Оплатить 309 сом'), findsOneWidget);
+    expect(find.byKey(const ValueKey('payment-qr-code')), findsOneWidget);
+    expect(find.text('Банковская карта'), findsNothing);
+    expect(find.text('MBank'), findsNothing);
+    expect(find.text('Оплатить 309 сом'), findsNothing);
+    expect(find.text('Я оплатил'), findsOneWidget);
+    expect(find.text('Оплата не прошла?'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Покрыть комиссию банка'));
-    await tester.tap(find.text('Покрыть комиссию банка'));
-    await tester.pumpAndSettle();
-    expect(find.text('Оплатить 300 сом'), findsOneWidget);
-    await tester.ensureVisible(find.text('Покрыть комиссию банка'));
-    await tester.tap(find.text('Покрыть комиссию банка'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('MBank'));
-    await tester.pumpAndSettle();
-    expect(find.text('Оплатить 300 сом'), findsOneWidget);
-    await tester.tap(find.text('Банковская карта'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Оплатить 309 сом'));
+    await tester.tap(find.text('Я оплатил'));
     await tester.pumpAndSettle();
     expect(find.byType(PaymentSuccessScreen), findsOneWidget);
     expect(find.text('Оплата прошла'), findsOneWidget);
-    expect(find.text('309 сом'), findsOneWidget);
+    expect(find.text('300 сом'), findsOneWidget);
     expect(find.text('Скачать'), findsOneWidget);
-
-    await tester.tap(find.text('Включить пуш о видеоотчёте'));
-    await tester.pumpAndSettle();
-    expect(find.text('Пуш о видеоотчёте включён'), findsOneWidget);
+    expect(find.text('Включить пуш о видеоотчёте'), findsNothing);
+    expect(
+        find.textContaining('автоматически пришлём вам пуш'), findsOneWidget);
 
     await tester.tap(find.text('К сборам'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
+  });
+
+  testWidgets('failed payment can return to the QR and retry', (tester) async {
+    await launchAuthenticatedApp(tester);
+    await tester.tap(find.byType(FundraiserCard).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Помочь 300 сом'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Оплата не прошла?'));
+    await tester.tap(find.text('Оплата не прошла?'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentFailureScreen), findsOneWidget);
+    expect(find.text('Оплата не прошла'), findsOneWidget);
+    expect(find.text('Попробовать снова'), findsOneWidget);
+
+    await tester.tap(find.text('Попробовать снова'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaymentFailureScreen), findsNothing);
+    expect(find.byType(PaymentScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('payment-qr-code')), findsOneWidget);
   });
 
   testWidgets('category chip labels fit their tappable areas', (tester) async {
@@ -189,6 +196,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PaymentScreen), findsOneWidget);
     expect(find.text('700 сом'), findsOneWidget);
-    expect(find.text('Оплатить 721 сом'), findsOneWidget);
+    expect(find.text('Я оплатил'), findsOneWidget);
+    expect(find.text('700 сом'), findsOneWidget);
   });
 }

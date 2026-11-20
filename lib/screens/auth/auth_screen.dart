@@ -3,8 +3,8 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_images.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
-import '../../data/mock_data.dart';
 import '../../layout/main_layout.dart';
+import '../foundations/fund_auth_screen.dart';
 
 enum _AuthMode { signIn, signUp }
 
@@ -24,7 +24,6 @@ class _AuthScreenState extends State<AuthScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   _AuthMode _mode = _AuthMode.signIn;
-  String? _selectedFoundation;
   bool _obscurePassword = true;
   String? _signInError;
 
@@ -153,9 +152,31 @@ class _AuthScreenState extends State<AuthScreen> {
                   Text(
                     isSignIn
                         ? 'Войдите, чтобы продолжить помогать.'
-                        : 'Расскажите немного о себе и выберите фонд.',
+                        : 'Расскажите немного о себе, чтобы создать аккаунт.',
                     style: AppTextStyles.bodySoft,
                   ),
+                  if (isSignIn) ...[
+                    const SizedBox(height: AppSizes.p8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const FundAuthScreen(),
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.green,
+                          padding: EdgeInsets.zero,
+                        ),
+                        icon: const Icon(
+                          Icons.account_balance_outlined,
+                          size: 18,
+                        ),
+                        label: const Text('Войти как фонд'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSizes.p20),
                   Form(
                     key: _formKey,
@@ -209,10 +230,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ? 'Пароль должен содержать минимум 6 символов'
                                   : null,
                         ),
-                        if (!isSignIn) ...[
-                          const SizedBox(height: AppSizes.p12),
-                          _foundationPicker(),
-                        ],
                         if (_signInError != null && isSignIn) ...[
                           const SizedBox(height: AppSizes.p12),
                           Text(
@@ -248,13 +265,6 @@ class _AuthScreenState extends State<AuthScreen> {
                       ],
                     ),
                   ),
-                  if (isSignIn) ...[
-                    const SizedBox(height: AppSizes.p16),
-                    const _DemoCredentials(
-                      email: _demoEmail,
-                      password: _demoPassword,
-                    ),
-                  ],
                   const SizedBox(height: AppSizes.p16),
                   Text(
                     'Продолжая, вы соглашаетесь с условиями использования Ulush.',
@@ -311,42 +321,6 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _foundationPicker() {
-    final foundations = MockData.fundraisers
-        .map((fundraiser) => fundraiser.foundationName)
-        .toSet()
-        .toList()
-      ..sort();
-
-    return DropdownButtonFormField<String>(
-      initialValue: _selectedFoundation,
-      decoration: InputDecoration(
-        labelText: 'Фонд',
-        hintText: 'Выберите фонд',
-        filled: true,
-        fillColor: AppColors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          borderSide: const BorderSide(color: AppColors.line),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-          borderSide: const BorderSide(color: AppColors.line),
-        ),
-      ),
-      items: foundations
-          .map(
-            (foundation) => DropdownMenuItem(
-              value: foundation,
-              child: Text('Фонд «$foundation»'),
-            ),
-          )
-          .toList(),
-      onChanged: (value) => setState(() => _selectedFoundation = value),
-      validator: (value) => value == null ? 'Выберите фонд' : null,
-    );
-  }
-
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Введите электронную почту';
@@ -377,7 +351,9 @@ class _AuthScreenState extends State<AuthScreen> {
     }
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const MainLayout()),
+      MaterialPageRoute<void>(
+        builder: (_) => const MainLayout(isAuthenticated: true),
+      ),
     );
   }
 
@@ -390,8 +366,8 @@ class _AuthScreenState extends State<AuthScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Пока недоступно'),
         content: const Text(
-          'Регистрация аккаунтов и подключение фондов пока недоступны. '
-          'Сейчас можно войти с тестовыми данными.',
+          'Создание аккаунтов пока недоступно. '
+          'Подключение аккаунта будет настроено через сервер.',
         ),
         actions: [
           TextButton(
@@ -442,39 +418,6 @@ class _ModeTab extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DemoCredentials extends StatelessWidget {
-  final String email;
-  final String password;
-
-  const _DemoCredentials({
-    required this.email,
-    required this.password,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.p12),
-      decoration: BoxDecoration(
-        color: AppColors.kit,
-        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Тестовый аккаунт',
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: AppSizes.p4),
-          Text('Почта: $email', style: AppTextStyles.bodySmall),
-          Text('Пароль: $password', style: AppTextStyles.bodySmall),
-        ],
       ),
     );
   }

@@ -5,6 +5,8 @@ import 'package:ulush/main.dart';
 Future<void> launchAuthenticatedApp(WidgetTester tester) async {
   await tester.pumpWidget(const UlushApp());
   await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Profile'));
+  await tester.pumpAndSettle();
   await tester.enterText(
     find.byType(TextFormField).at(0),
     'demo@ulush.kg',

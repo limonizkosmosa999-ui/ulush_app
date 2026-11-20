@@ -108,6 +108,8 @@ void main() {
     expect(find.text('Мой профиль'), findsOneWidget);
     expect(find.text('Мои пожертвования'), findsOneWidget);
     expect(find.text('Фонды'), findsOneWidget);
+    expect(find.text('КАБИНЕТ ФОНДА'), findsNothing);
+    expect(find.text('Создать сбор'), findsNothing);
     expect(find.text('Сборы'), findsNothing);
     expect(find.text('Связаться с нами'), findsOneWidget);
     expect(find.text('Наши соцсети'), findsOneWidget);
@@ -131,7 +133,7 @@ void main() {
     await tester.tap(find.text('Помочь 300 сом'));
     await tester.pumpAndSettle();
     expect(find.byType(PaymentScreen), findsOneWidget);
-    expect(find.text('Оплатить 309 сом'), findsOneWidget);
+    expect(find.text('300 сом'), findsOneWidget);
   });
 
   testWidgets('profile history opens detailed delivery information',
@@ -257,6 +259,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Связаться с нами'));
     await tester.tap(find.text('Связаться с нами'));
     await tester.pumpAndSettle();
 

@@ -20,8 +20,6 @@ class PaymentSuccessScreen extends StatefulWidget {
 }
 
 class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
-  bool _pushEnabled = false;
-
   @override
   Widget build(BuildContext context) {
     final fundraiser = widget.fundraiser;
@@ -61,7 +59,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
               Text(
                 'Спасибо! Когда сбор закроется, фонд '
                 '«${fundraiser.foundationName}» закупит необходимое и снимет '
-                'видео. Мы пришлём вам пуш.',
+                'видео. Мы автоматически пришлём вам пуш и видеоотчёт.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySoft.copyWith(fontSize: 16.0),
               ),
@@ -87,31 +85,6 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
-                width: double.infinity,
-                height: 54.0,
-                child: FilledButton(
-                  onPressed: _enableVideoReportNotifications,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.green,
-                    foregroundColor: AppColors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.smallRadius + 4),
-                    ),
-                  ),
-                  child: Text(
-                    _pushEnabled
-                        ? 'Пуш о видеоотчёте включён'
-                        : 'Включить пуш о видеоотчёте',
-                    style: AppTextStyles.button.copyWith(
-                      fontSize: 15.0,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSizes.p8),
               SizedBox(
                 width: double.infinity,
                 height: 48.0,
@@ -155,16 +128,6 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
       ..showSnackBar(const SnackBar(content: Text('Данные чека скопированы')));
   }
 
-  void _enableVideoReportNotifications() {
-    setState(() => _pushEnabled = true);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Напомним, когда появится видеоотчёт фонда'),
-        ),
-      );
-  }
 }
 
 class _ReceiptCard extends StatelessWidget {

@@ -6,6 +6,7 @@ import '../../../core/constants/app_text_styles.dart';
 import '../../../logic/notifications/notifications_cubit.dart';
 import '../../../logic/notifications/notifications_state.dart';
 import '../../../shared/widgets/app_logo.dart';
+import '../../auth/auth_screen.dart';
 import '../../notifications/notifications_screen.dart';
 import 'profile_menu.dart';
 
@@ -15,10 +16,14 @@ import 'profile_menu.dart';
 /// Точка непрочитанных на колокольчике реактивно обновляется через [NotificationsCubit].
 class HomeHeader extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
+  final bool isAuthenticated;
+  final bool isFoundationAccount;
 
   const HomeHeader({
     super.key,
     required this.onSearchChanged,
+    this.isAuthenticated = false,
+    this.isFoundationAccount = false,
   });
 
   @override
@@ -188,7 +193,20 @@ class _HomeHeaderState extends State<HomeHeader> {
               const SizedBox(width: AppSizes.p8),
               IconButton(
                 tooltip: 'Profile',
-                onPressed: () => ProfileMenu.show(context),
+                onPressed: () {
+                  if (widget.isAuthenticated) {
+                    ProfileMenu.show(
+                      context,
+                      isFoundationAccount: widget.isFoundationAccount,
+                    );
+                  } else {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AuthScreen(),
+                      ),
+                    );
+                  }
+                },
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.card,
                   foregroundColor: AppColors.ink,
