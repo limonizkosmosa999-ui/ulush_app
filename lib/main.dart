@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'core/theme/app_theme.dart';
 import 'logic/feed/feed_cubit.dart';
 import 'logic/impact/impact_cubit.dart';
 import 'logic/notifications/notifications_cubit.dart';
 import 'layout/main_layout.dart';
-import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'services/notification_service.dart';
+import 'core/services/notification_service.dart';
+import 'screens/splash/splash_screen.dart';
 /// Точка входа в мобильное приложение благотворительной платформы «Ulush».
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,7 +19,7 @@ void main() async {
 
   await NotificationService().init();
 
-  runApp(const MyApp()); // замени на название твоего корневого виджета
+  runApp(const UlushApp());
 }
 
 /// Корневой виджет приложения.
@@ -41,7 +41,7 @@ class UlushApp extends StatelessWidget {
         title: 'Ulush',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const MainLayout(),
+        home: const SplashScreen(nextScreen: MainLayout()),
       ),
     );
   }

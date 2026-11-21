@@ -47,4 +47,11 @@ abstract final class AppImages {
 
   /// Уведомление: доставка развивающих игрушек.
   static const String notifToys = 'assets/images/notif_toys.jpeg';
+
+  // --- Сплеш-скрин ---
+  /// Логотип для сплеш-скрина (только иконка).
+  static const String splashLogo = 'assets/images/splash_logo.jpg';
+
+  /// Логотип с названием для сплеш-скрина.
+  static const String splashLogoText = 'assets/images/splash_logo_text.jpg';
 }
