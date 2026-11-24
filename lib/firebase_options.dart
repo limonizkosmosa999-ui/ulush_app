@@ -57,17 +57,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBna_g33NinLFHc9foamfQLu6PQ_fviHz8',
-    appId: '1:518736021252:android:119ac5c0e1ab88b0363251',
+    appId: '1:518736021252:android:edae44fb16581a9b363251',
     messagingSenderId: '518736021252',
     projectId: 'ulush-d993f',
     storageBucket: 'ulush-d993f.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBQhl9Rqa6_tIicSAtOxQWJA4w_Vjy1Igs',
-    appId: '1:518736021252:ios:6dcd7f317c22114b363251',
+    appId: '1:518736021252:ios:0b2a47db72a1d406363251',
     messagingSenderId: '518736021252',
     projectId: 'ulush-d993f',
     storageBucket: 'ulush-d993f.firebasestorage.app',
-    iosBundleId: 'com.akmaral.myapp',
+    iosBundleId: 'kg.ulush.app',
   );
 }

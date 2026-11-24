@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Анимированный сплеш-скрин приложения Ulush.
 ///
 /// Последовательность анимации:
-/// 1. Белый экран (400мс)
-/// 2. Плавно появляется логотип с масштабированием (400–1400мс)
-/// 3. Логотип уменьшается и сдвигается влево, появляется название + подзаголовок (1800–2600мс)
-/// 4. Пауза, затем плавный переход на главный экран (~3.5с)
+/// 1. Белый экран (300мс)
+/// 2. Мягкое появление логотипа строго по центру экрана (easeOutCubic)
+/// 3. Плавный кинематографичный переход (easeInOutCubic):
+///    логотип скользит из центра влево и масштабируется к финальному размеру,
+///    а справа близко проявляется название «ulush» с подзаголовком.
+/// 4. Пауза для восприятия и мягкий переход на основной экран.
 class SplashScreen extends StatefulWidget {
   /// Виджет, на который произойдёт переход после сплеша.
   final Widget nextScreen;
@@ -19,206 +22,261 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  // --- Фаза 1: появление логотипа ---
-  late final AnimationController _logoController;
-  late final Animation<double> _logoFade;
-  late final Animation<double> _logoScale;
+  // Контроллер фазы 1: мягкое появление логотипа по центру
+  late final AnimationController _appearController;
+  late final Animation<double> _appearFade;
+  late final Animation<double> _appearScale;
 
-  // --- Фаза 2: переход к полному лого с названием ---
-  late final AnimationController _transitionController;
-  late final Animation<double> _logoShrinkValue;
-  late final Animation<double> _logoSlideX;
+  // Контроллер фазы 2: скольжение логотипа влево и появление текста
+  late final AnimationController _slideController;
+  late final Animation<double> _slideProgress;
   late final Animation<double> _textFade;
-  late final Animation<double> _textSlideX;
+  late final Animation<double> _textSlide;
 
-  // --- Фаза 3: финальное затухание ---
-  late final AnimationController _fadeOutController;
-  late final Animation<double> _fadeOut;
+  // Контроллер фазы 3: растворение перед переходом
+  late final AnimationController _exitController;
+  late final Animation<double> _exitFade;
 
-  bool _showText = false;
+  // Размеры логотипа и компоновки
+  static const double _finalLogoHeight = 76.0;
+  static const double _finalLogoWidth = 65.0; // 76 * (355 / 413)
+  static const double _initialScale = 1.45;   // Крупный логотип в центре
+  static const double _spacing = 12.0;        // Близкое расстояние между лого и названием
+  static const Color _brandColor = Color(0xFF0F7F5E);
+
+  double _measuredTextWidth = 195.0; // Значение по умолчанию до замера
 
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
-    _startSequence();
+    _measureText();
+    _initAnimations();
+    _runSequence();
   }
 
-  void _setupAnimations() {
-    // Фаза 1: Логотип появляется
-    _logoController = AnimationController(
+  void _measureText() {
+    // Точный расчет ширины блока текста для идеального центрирования в фазе 1
+    final titlePainter = TextPainter(
+      text: TextSpan(
+        text: 'ulush',
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 42,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+          height: 1.05,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final subtitlePainter = TextPainter(
+      text: TextSpan(
+        text: 'ПРОЗРАЧНАЯ ПОМОЩЬ • АДРЕСНЫЕ ВКЛАДЫ',
+        style: GoogleFonts.plusJakartaSans(
+          fontSize: 8.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.9,
+          height: 1.2,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+
+    final maxWidth = titlePainter.width > subtitlePainter.width
+        ? titlePainter.width
+        : subtitlePainter.width;
+
+    if (maxWidth > 0) {
+      _measuredTextWidth = maxWidth;
+    }
+  }
+
+  void _initAnimations() {
+    // Фаза 1: мягкое появление логотипа (1000мс)
+    _appearController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _logoFade = CurvedAnimation(
-      parent: _logoController,
-      curve: Curves.easeOut,
-    );
-    _logoScale = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _logoController, curve: Curves.elasticOut),
+
+    _appearFade = CurvedAnimation(
+      parent: _appearController,
+      curve: Curves.easeOutCubic,
     );
 
-    // Фаза 2: Логотип уменьшается и сдвигается, текст появляется
-    _transitionController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-
-    _logoShrinkValue = Tween<double>(begin: 1.0, end: 0.55).animate(
-      CurvedAnimation(parent: _transitionController, curve: Curves.easeInOut),
-    );
-
-    _logoSlideX = Tween<double>(begin: 0.0, end: -1.0).animate(
-      CurvedAnimation(parent: _transitionController, curve: Curves.easeInOut),
-    );
-
-    _textFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+    _appearScale = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(
-        parent: _transitionController,
-        curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+        parent: _appearController,
+        curve: Curves.easeOutCubic,
       ),
     );
 
-    _textSlideX = Tween<double>(begin: 30.0, end: 0.0).animate(
+    // Фаза 2: кинематографичное скольжение и появление названия (900мс)
+    _slideController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    // Кривая easeInOutCubic гарантирует идеальную плавность без рывков
+    _slideProgress = CurvedAnimation(
+      parent: _slideController,
+      curve: Curves.easeInOutCubic,
+    );
+
+    _textFade = CurvedAnimation(
+      parent: _slideController,
+      curve: const Interval(0.25, 1.0, curve: Curves.easeOutCubic),
+    );
+
+    _textSlide = Tween<double>(begin: 18.0, end: 0.0).animate(
       CurvedAnimation(
-        parent: _transitionController,
-        curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
+        parent: _slideController,
+        curve: const Interval(0.2, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
-    // Фаза 3: Финальное затухание всего экрана
-    _fadeOutController = AnimationController(
+    // Фаза 3: финальное растворение (450мс)
+    _exitController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 450),
     );
-    _fadeOut = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _fadeOutController, curve: Curves.easeIn),
+
+    _exitFade = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _exitController,
+        curve: Curves.easeInCubic,
+      ),
     );
   }
 
-  Future<void> _startSequence() async {
-    // Белый экран (400мс)
-    await Future.delayed(const Duration(milliseconds: 400));
+  Future<void> _runSequence() async {
+    // 1. Короткая белая пауза перед стартом
+    await Future.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
 
-    // Фаза 1: появляется логотип по центру
-    _logoController.forward();
-    await Future.delayed(const Duration(milliseconds: 1400));
+    // 2. Плавно проявляем логотип по центру
+    await _appearController.forward();
+    if (!mounted) return;
 
-    // Фаза 2: логотип сдвигается, появляется текст
-    setState(() => _showText = true);
-    _transitionController.forward();
-    await Future.delayed(const Duration(milliseconds: 1800));
+    // 3. Пауза фиксации логотипа в центре
+    await Future.delayed(const Duration(milliseconds: 450));
+    if (!mounted) return;
 
-    // Фаза 3: затухание
-    _fadeOutController.forward();
-    await Future.delayed(const Duration(milliseconds: 500));
+    // 4. Плавно сдвигаем логотип влево и открываем название
+    await _slideController.forward();
+    if (!mounted) return;
 
-    // Переход на главный экран
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        PageRouteBuilder(
-          pageBuilder: (_, __, ___) => widget.nextScreen,
-          transitionsBuilder: (_, animation, __, child) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-          transitionDuration: const Duration(milliseconds: 400),
-        ),
-      );
-    }
+    // 5. Пауза для комфортного чтения названия
+    await Future.delayed(const Duration(milliseconds: 1100));
+    if (!mounted) return;
+
+    // 6. Плавное растворение и переход
+    await _exitController.forward();
+    if (!mounted) return;
+
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => widget.nextScreen,
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
   }
 
   @override
   void dispose() {
-    _logoController.dispose();
-    _transitionController.dispose();
-    _fadeOutController.dispose();
+    _appearController.dispose();
+    _slideController.dispose();
+    _exitController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final logoSize = screenWidth * 0.38;
+    // Смещение логотипа для того, чтобы в фазе 1 его центр был ровно в центре экрана
+    final double centerOffset = (_spacing + _measuredTextWidth) / 2.0;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: FadeTransition(
-        opacity: _fadeOut,
+        opacity: _exitFade,
         child: Center(
           child: AnimatedBuilder(
             animation: Listenable.merge([
-              _logoController,
-              _transitionController,
+              _appearController,
+              _slideController,
             ]),
             builder: (context, _) {
-              final slideOffset = _logoSlideX.value * (screenWidth * 0.12);
-              final currentScale = _logoScale.value * _logoShrinkValue.value;
+              final slideT = _slideProgress.value; // 0.0 -> 1.0
+
+              // Плавный переход масштаба от начального крупного к финальному
+              final scale = _appearScale.value *
+                  (_initialScale - (_initialScale - 1.0) * slideT);
+
+              // Смещение логотипа: при slideT = 0 логотип смещен на centerOffset вправо,
+              // что ставит его строго по центру экрана.
+              // При slideT = 1 смещение = 0, и он встает на свое место рядом с текстом.
+              final logoOffsetX = centerOffset * (1.0 - slideT);
 
               return Row(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Логотип
+                  // --- Логотип ---
                   Transform.translate(
-                    offset: Offset(slideOffset, 0),
+                    offset: Offset(logoOffsetX, 0),
                     child: FadeTransition(
-                      opacity: _logoFade,
+                      opacity: _appearFade,
                       child: Transform.scale(
-                        scale: currentScale,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(20),
-                          child: Image.asset(
-                            'assets/images/splash_logo.jpg',
-                            width: logoSize,
-                            height: logoSize,
-                            fit: BoxFit.cover,
-                          ),
+                        scale: scale,
+                        child: Image.asset(
+                          'assets/images/splash_logo.png',
+                          width: _finalLogoWidth,
+                          height: _finalLogoHeight,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
                   ),
 
-                  // Название и подзаголовок
-                  if (_showText)
-                    Transform.translate(
-                      offset: Offset(
-                        _textSlideX.value + slideOffset,
-                        0,
-                      ),
-                      child: Opacity(
-                        opacity: _textFade.value,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'ulush',
-                                style: TextStyle(
-                                  fontSize: logoSize * 0.42,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1B7A4E),
-                                  letterSpacing: -0.5,
-                                  height: 1.1,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'ПРОЗРАЧНАЯ ПОМОЩЬ\nАДРЕСНЫЕ ВКЛАДЫ',
-                                style: TextStyle(
-                                  fontSize: logoSize * 0.07,
-                                  fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF1B7A4E),
-                                  letterSpacing: 1.0,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
+                  // Отступ между логотипом и названием
+                  const SizedBox(width: _spacing),
+
+                  // --- Название и подзаголовок ---
+                  Transform.translate(
+                    offset: Offset(_textSlide.value, 0),
+                    child: FadeTransition(
+                      opacity: _textFade,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ulush',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 42,
+                              fontWeight: FontWeight.w700,
+                              color: _brandColor,
+                              letterSpacing: -0.5,
+                              height: 1.05,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'ПРОЗРАЧНАЯ ПОМОЩЬ • АДРЕСНЫЕ ВКЛАДЫ',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w600,
+                              color: _brandColor,
+                              letterSpacing: 0.9,
+                              height: 1.2,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  ),
                 ],
               );
             },

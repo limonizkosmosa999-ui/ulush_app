@@ -50,7 +50,7 @@ abstract final class AppImages {
 
   // --- Сплеш-скрин ---
   /// Логотип для сплеш-скрина (только иконка).
-  static const String splashLogo = 'assets/images/splash_logo.jpg';
+  static const String splashLogo = 'assets/images/splash_logo.png';
 
   /// Логотип с названием для сплеш-скрина.
   static const String splashLogoText = 'assets/images/splash_logo_text.jpg';

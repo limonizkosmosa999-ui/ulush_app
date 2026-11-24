@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ulush/main.dart';
 
 Future<void> launchAuthenticatedApp(WidgetTester tester) async {
-  await tester.pumpWidget(const UlushApp());
+  await tester.pumpWidget(const UlushApp(showSplash: false));
   await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('Profile'));
   await tester.pumpAndSettle();

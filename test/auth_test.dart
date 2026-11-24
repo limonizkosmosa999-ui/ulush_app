@@ -10,7 +10,7 @@ import 'package:ulush/screens/home/home_screen.dart';
 void main() {
   testWidgets('app starts on the guest home and profile opens sign in',
       (tester) async {
-    await tester.pumpWidget(const UlushApp());
+    await tester.pumpWidget(const UlushApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -52,7 +52,7 @@ void main() {
   });
 
   testWidgets('foundation has a separate sign-in and cabinet', (tester) async {
-    await tester.pumpWidget(const UlushApp());
+    await tester.pumpWidget(const UlushApp(showSplash: false));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
@@ -152,7 +152,7 @@ void main() {
 
   testWidgets('foundation can submit a report and publish a fundraiser',
       (tester) async {
-    await tester.pumpWidget(const UlushApp());
+    await tester.pumpWidget(const UlushApp(showSplash: false));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
@@ -187,7 +187,7 @@ void main() {
   });
 
   testWidgets('guest can return to home without signing in', (tester) async {
-    await tester.pumpWidget(const UlushApp());
+    await tester.pumpWidget(const UlushApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
 
   testWidgets('client registration is separate from the foundation account',
       (tester) async {
-    await tester.pumpWidget(const UlushApp());
+    await tester.pumpWidget(const UlushApp(showSplash: false));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Profile'));
