@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/fundraiser.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import '../../shared/widgets/app_network_or_asset_image.dart';
 import 'payment_screen.dart';
@@ -33,102 +34,116 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSizes.p20,
-                AppSizes.p8,
-                AppSizes.p20,
-                AppSizes.p12,
-              ),
-              child: Row(
-                children: [
-                  const AppBackButton(),
-                  Expanded(
-                    child: Text(
-                      'Сбор',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.h2.copyWith(fontSize: 18.0),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 40.0,
-                    height: 40.0,
-                    child: IconButton(
-                      tooltip: 'Поделиться',
-                      onPressed: _shareFundraiser,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.card,
-                        foregroundColor: AppColors.ink,
-                        padding: EdgeInsets.zero,
-                      ),
-                      icon: const Icon(Icons.ios_share_rounded, size: 19.0),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
+        child: AdaptiveContainer(
+          maxWidth: 720.0,
+          child: Column(
+            children: [
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.p20,
-                  0,
+                  AppSizes.p8,
                   AppSizes.p20,
-                  AppSizes.p20,
+                  AppSizes.p12,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    _buildHero(fundraiser),
-                    const SizedBox(height: AppSizes.p16),
-                    Text(
-                      fundraiser.title,
-                      style: AppTextStyles.h1.copyWith(
-                        fontSize: 21.0,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
+                    const AppBackButton(),
+                    Expanded(
+                      child: Text(
+                        'Сбор',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.h2.copyWith(fontSize: 18.0),
                       ),
                     ),
-                    const SizedBox(height: AppSizes.p2),
-                    Text(
-                      fundraiser.subtitle,
-                      style: AppTextStyles.bodySmallSoft,
+                    SizedBox(
+                      width: 40.0,
+                      height: 40.0,
+                      child: IconButton(
+                        tooltip: 'Поделиться',
+                        onPressed: _shareFundraiser,
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.card,
+                          foregroundColor: AppColors.ink,
+                          padding: EdgeInsets.zero,
+                        ),
+                        icon: const Icon(Icons.ios_share_rounded, size: 19.0),
+                      ),
                     ),
-                    const SizedBox(height: AppSizes.p12),
-                    _buildFoundationCard(fundraiser),
-                    const SizedBox(height: AppSizes.p12),
-                    _buildProgress(fundraiser),
-                    const SizedBox(height: AppSizes.p20),
-                    Text(
-                      'Что купит фонд',
-                      style: AppTextStyles.h2.copyWith(fontSize: 17.0),
-                    ),
-                    const SizedBox(height: AppSizes.p8),
-                    _buildBudget(fundraiser),
-                    const SizedBox(height: AppSizes.p20),
-                    Text(
-                      'Что будет дальше',
-                      style: AppTextStyles.h2.copyWith(fontSize: 17.0),
-                    ),
-                    const SizedBox(height: AppSizes.p8),
-                    _buildNextSteps(fundraiser),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.p20,
+                    0,
+                    AppSizes.p20,
+                    AppSizes.p20,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildHero(fundraiser),
+                      const SizedBox(height: AppSizes.p16),
+                      if (fundraiser.isDemo) ...[
+                        Text(
+                          'Демонстрационный сбор',
+                          style: AppTextStyles.bodySmallSoft,
+                        ),
+                        const SizedBox(height: AppSizes.p4),
+                      ],
+                      Text(
+                        fundraiser.title,
+                        style: AppTextStyles.h1.copyWith(
+                          fontSize: 21.0,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      const SizedBox(height: AppSizes.p2),
+                      Text(
+                        fundraiser.subtitle,
+                        style: AppTextStyles.bodySmallSoft,
+                      ),
+                      const SizedBox(height: AppSizes.p12),
+                      _buildFoundationCard(fundraiser),
+                      const SizedBox(height: AppSizes.p12),
+                      _buildProgress(fundraiser),
+                      const SizedBox(height: AppSizes.p20),
+                      Text(
+                        'Что купит фонд',
+                        style: AppTextStyles.h2.copyWith(fontSize: 17.0),
+                      ),
+                      const SizedBox(height: AppSizes.p8),
+                      _buildBudget(fundraiser),
+                      const SizedBox(height: AppSizes.p20),
+                      Text(
+                        'Что будет дальше',
+                        style: AppTextStyles.h2.copyWith(fontSize: 17.0),
+                      ),
+                      const SizedBox(height: AppSizes.p8),
+                      _buildNextSteps(fundraiser),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      bottomNavigationBar: _buildDonationBar(),
+      bottomNavigationBar: AdaptiveContainer.bottomBar(
+        maxWidth: 720.0,
+        child: _buildDonationBar(),
+      ),
     );
   }
 
   Widget _buildHero(Fundraiser fundraiser) {
+    final isWide = AdaptiveContainer.isWide(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       child: SizedBox(
-        height: 160.0,
+        height: isWide ? 220.0 : 160.0,
         width: double.infinity,
         child: AppNetworkOrAssetImage(
           imagePath: fundraiser.imagePath,

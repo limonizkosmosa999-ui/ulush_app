@@ -27,6 +27,7 @@ class Fundraiser {
   final int reportCount;
   final List<FundraiserBudgetItem> budget;
   final List<String> nextSteps;
+  final bool isDemo;
 
   const Fundraiser({
     required this.id,
@@ -45,6 +46,7 @@ class Fundraiser {
     required this.reportCount,
     required this.budget,
     required this.nextSteps,
+    this.isDemo = true,
   });
 
   double get progressRatio {

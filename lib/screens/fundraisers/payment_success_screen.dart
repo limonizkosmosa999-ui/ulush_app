@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/fundraiser.dart';
+import '../../shared/widgets/adaptive_container.dart';
 
 class PaymentSuccessScreen extends StatefulWidget {
   final Fundraiser fundraiser;
@@ -27,14 +28,17 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p24,
-            AppSizes.p24,
-            AppSizes.p24,
-            AppSizes.p20,
-          ),
-          child: Column(
+        child: AdaptiveContainer(
+          maxWidth: 560.0,
+          alignment: Alignment.center,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.p24,
+              AppSizes.p24,
+              AppSizes.p24,
+              AppSizes.p20,
+            ),
+            child: Column(
             children: [
               SizedBox(height: MediaQuery.sizeOf(context).height * 0.08),
               const CircleAvatar(
@@ -48,7 +52,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
               ),
               const SizedBox(height: AppSizes.p20),
               Text(
-                'Оплата прошла',
+                'Демонстрация оплаты',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.h1.copyWith(
                   fontSize: 28.0,
@@ -57,9 +61,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
               ),
               const SizedBox(height: AppSizes.p12),
               Text(
-                'Спасибо! Когда сбор закроется, фонд '
-                '«${fundraiser.foundationName}» закупит необходимое и снимет '
-                'видео. Мы автоматически пришлём вам пуш и видеоотчёт.',
+                'Платёж не выполнялся. Это пример подтверждения, '
+                'а не информация о переводе денег.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySoft.copyWith(fontSize: 16.0),
               ),
@@ -73,7 +76,10 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
+    ),
+    bottomNavigationBar: AdaptiveContainer.bottomBar(
+      maxWidth: 560.0,
+      child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -110,13 +116,14 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Future<void> _copyReceipt() async {
     await Clipboard.setData(
       ClipboardData(
-        text: 'Чек Ulush\n'
+        text: 'Демонстрационный чек Ulush — платёж не выполнялся\n'
             'Сбор: ${widget.fundraiser.title}\n'
             'Фонд: ${widget.fundraiser.foundationName}\n'
             'Сумма: ${_formatAmount(widget.amount)} сом',
@@ -167,7 +174,7 @@ class _ReceiptCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Чек',
+                    'Демо-чек',
                     style: AppTextStyles.h3.copyWith(fontSize: 14.0),
                   ),
                 ),

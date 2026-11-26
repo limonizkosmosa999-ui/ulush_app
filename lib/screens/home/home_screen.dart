@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/feed_video_item.dart';
+import '../../models/fundraiser.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_network_or_asset_image.dart';
 import '../profile/video_report_detail_screen.dart';
 import 'widgets/category_filter.dart';
@@ -13,11 +18,13 @@ import 'widgets/header.dart';
 class HomeScreen extends StatefulWidget {
   final bool isAuthenticated;
   final bool isFoundationAccount;
+  final AppSession? session;
 
   const HomeScreen({
     super.key,
     this.isAuthenticated = false,
     this.isFoundationAccount = false,
+    this.session,
   });
 
   @override
@@ -29,11 +36,25 @@ class _HomeScreenState extends State<HomeScreen> {
   String _searchQuery = '';
   bool _showFavorites = false;
   final Set<String> _favoriteFundraiserIds = {};
+  Stream<List<Fundraiser>>? _fundraisers;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fundraisers ??= context.read<FundraiserService>().watchAll();
+  }
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<List<Fundraiser>>(
+      stream: _fundraisers,
+      builder: (context, snapshot) => _buildHome(context, snapshot),
+    );
+  }
+
+  Widget _buildHome(BuildContext context, AsyncSnapshot<List<Fundraiser>> snapshot) {
     final normalizedQuery = _searchQuery.trim().toLowerCase();
-    final visibleFundraisers = MockData.fundraisers
+    final visibleFundraisers = [...?snapshot.data, ...MockData.fundraisers]
         .where((fundraiser) =>
             !_showFavorites || _favoriteFundraiserIds.contains(fundraiser.id))
         .where((fundraiser) =>
@@ -52,67 +73,127 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSizes.p24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              HomeHeader(
-                isAuthenticated: widget.isAuthenticated,
-                isFoundationAccount: widget.isFoundationAccount,
-                onSearchChanged: (value) =>
-                    setState(() => _searchQuery = value),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.p20,
-                  AppSizes.p8,
-                  AppSizes.p20,
-                  AppSizes.p12,
+        child: AdaptiveContainer(
+          maxWidth: 1040.0,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: AppSizes.p24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HomeHeader(
+                  isAuthenticated: widget.isAuthenticated,
+                  isFoundationAccount: widget.isFoundationAccount,
+                  session: widget.session,
+                  onSearchChanged: (value) =>
+                      setState(() => _searchQuery = value),
                 ),
-                child: _CampaignScopeSwitch(
-                  showFavorites: _showFavorites,
-                  onChanged: (value) => setState(() => _showFavorites = value),
-                ),
-              ),
-              CategoryFilter(
-                categories: MockData.fundraiserCategories,
-                selectedCategoryId: _selectedCategoryId,
-                allLabel: 'Все',
-                onCategorySelected: (categoryId) {
-                  setState(() => _selectedCategoryId = categoryId);
-                },
-              ),
-              const SizedBox(height: AppSizes.p12),
-              if (visibleFundraisers.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.p20,
-                    vertical: AppSizes.p20,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
                   child: Text(
-                    _showFavorites
-                        ? 'Добавьте сборы в избранное, чтобы видеть их здесь'
-                        : normalizedQuery.isNotEmpty
-                            ? 'Сборы не найдены'
-                            : 'В этой категории пока нет сборов',
-                    style: AppTextStyles.bodySoft,
-                  ),
-                )
-              else
-                ...visibleFundraisers.map(
-                  (fundraiser) => FundraiserCard(
-                    fundraiser: fundraiser,
-                    showHomeActions: true,
-                    isFavorite: _favoriteFundraiserIds.contains(fundraiser.id),
-                    onToggleFavorite: () => setState(() {
-                      if (!_favoriteFundraiserIds.add(fundraiser.id)) {
-                        _favoriteFundraiserIds.remove(fundraiser.id);
-                      }
-                    }),
+                    'Сборы с пометкой «ДЕМО» и видеоотчёты показаны для примера.',
+                    style: AppTextStyles.bodySmallSoft,
                   ),
                 ),
-              const SizedBox(height: AppSizes.p24),
+                if (snapshot.hasError)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSizes.p20),
+                    child: Text('Не удалось загрузить реальные сборы. Проверьте соединение.'),
+                  )
+                else if (!snapshot.hasData)
+                  const Center(child: CircularProgressIndicator()),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.p20,
+                    AppSizes.p8,
+                    AppSizes.p20,
+                    AppSizes.p12,
+                  ),
+                  child: _CampaignScopeSwitch(
+                    showFavorites: _showFavorites,
+                    onChanged: (value) => setState(() => _showFavorites = value),
+                  ),
+                ),
+                CategoryFilter(
+                  categories: MockData.fundraiserCategories,
+                  selectedCategoryId: _selectedCategoryId,
+                  allLabel: 'Все',
+                  onCategorySelected: (categoryId) {
+                    setState(() => _selectedCategoryId = categoryId);
+                  },
+                ),
+                const SizedBox(height: AppSizes.p12),
+                if (visibleFundraisers.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.p20,
+                      vertical: AppSizes.p20,
+                    ),
+                    child: Text(
+                      _showFavorites
+                          ? 'Добавьте сборы в избранное, чтобы видеть их здесь'
+                          : normalizedQuery.isNotEmpty
+                              ? 'Сборы не найдены'
+                              : 'В этой категории пока нет сборов',
+                      style: AppTextStyles.bodySoft,
+                    ),
+                  )
+                else
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isWide = constraints.maxWidth >= 768;
+                      if (!isWide) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: visibleFundraisers
+                              .map((f) => _buildCard(f))
+                              .toList(),
+                        );
+                      }
+
+                      // 2 колонки на экранах планшетов, ноутбуков и десктопа
+                      final rows = <Widget>[];
+                      for (int i = 0; i < visibleFundraisers.length; i += 2) {
+                        final f1 = visibleFundraisers[i];
+                        final f2 = i + 1 < visibleFundraisers.length
+                            ? visibleFundraisers[i + 1]
+                            : null;
+
+                        rows.add(
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSizes.p10),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: _buildCard(
+                                    f1,
+                                    margin: EdgeInsets.zero,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSizes.p16),
+                                Expanded(
+                                  child: f2 != null
+                                      ? _buildCard(
+                                          f2,
+                                          margin: EdgeInsets.zero,
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSizes.p20,
+                        ),
+                        child: Column(children: rows),
+                      );
+                    },
+                  ),
+                const SizedBox(height: AppSizes.p24),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSizes.p20,
@@ -143,6 +224,21 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
+  );
+}
+
+  Widget _buildCard(Fundraiser fundraiser, {EdgeInsetsGeometry? margin}) {
+    return FundraiserCard(
+      fundraiser: fundraiser,
+      showHomeActions: true,
+      margin: margin,
+      isFavorite: _favoriteFundraiserIds.contains(fundraiser.id),
+      onToggleFavorite: () => setState(() {
+        if (!_favoriteFundraiserIds.add(fundraiser.id)) {
+          _favoriteFundraiserIds.remove(fundraiser.id);
+        }
+      }),
     );
   }
 }

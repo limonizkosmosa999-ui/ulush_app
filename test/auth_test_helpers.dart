@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ulush/main.dart';
+import 'fake_auth_service.dart';
+import 'fake_fundraiser_service.dart';
 
 Future<void> launchAuthenticatedApp(WidgetTester tester) async {
-  await tester.pumpWidget(const UlushApp(showSplash: false));
+  await tester.pumpWidget(UlushApp(
+    showSplash: false,
+    authService: FakeAuthService(),
+    fundraiserService: FakeFundraiserService(),
+  ));
   await tester.pumpAndSettle();
   await tester.tap(find.byTooltip('Profile'));
   await tester.pumpAndSettle();

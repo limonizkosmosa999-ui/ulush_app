@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/services/auth_service.dart';
 import '../../../logic/notifications/notifications_cubit.dart';
 import '../../../logic/notifications/notifications_state.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -18,12 +19,14 @@ class HomeHeader extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
   final bool isAuthenticated;
   final bool isFoundationAccount;
+  final AppSession? session;
 
   const HomeHeader({
     super.key,
     required this.onSearchChanged,
     this.isAuthenticated = false,
     this.isFoundationAccount = false,
+    this.session,
   });
 
   @override
@@ -198,6 +201,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                     ProfileMenu.show(
                       context,
                       isFoundationAccount: widget.isFoundationAccount,
+                      session: widget.session,
                     );
                   } else {
                     Navigator.of(context).push(

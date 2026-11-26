@@ -12,7 +12,7 @@ Ulush — это мобильное приложение для поддержк
 - Dart
 - flutter_bloc
 - Material 3 + кастомная тема
-- Mock data / repository layer without backend dependency
+- Supabase Auth и база данных; часть экранов пока использует демо-данные
 
 ## Требования
 
@@ -38,6 +38,7 @@ flutter run
 
 ## Дополнительная документация
 
+- [Настройка Supabase и проверка перед запуском](docs/SUPABASE_SETUP.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/SCREENS.md](docs/SCREENS.md)
 - [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)

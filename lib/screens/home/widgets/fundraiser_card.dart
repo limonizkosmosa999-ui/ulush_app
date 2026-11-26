@@ -11,6 +11,7 @@ class FundraiserCard extends StatelessWidget {
   final bool showHomeActions;
   final bool isFavorite;
   final VoidCallback? onToggleFavorite;
+  final EdgeInsetsGeometry? margin;
 
   const FundraiserCard({
     super.key,
@@ -18,13 +19,15 @@ class FundraiserCard extends StatelessWidget {
     this.showHomeActions = false,
     this.isFavorite = false,
     this.onToggleFavorite,
+    this.margin,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20)
-          .copyWith(bottom: AppSizes.p10),
+      padding: margin ??
+          const EdgeInsets.symmetric(horizontal: AppSizes.p20)
+              .copyWith(bottom: AppSizes.p10),
       child: Material(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -41,14 +44,33 @@ class FundraiserCard extends StatelessWidget {
               padding: const EdgeInsets.all(AppSizes.p10),
               child: Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppSizes.smallRadius),
-                    child: AppNetworkOrAssetImage(
-                      imagePath: fundraiser.imagePath,
-                      width: 86.0,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                      fallbackIcon: Icons.volunteer_activism_outlined,
+                  SizedBox(
+                    width: 86,
+                    height: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppSizes.smallRadius),
+                          child: AppNetworkOrAssetImage(
+                            imagePath: fundraiser.imagePath,
+                            fit: BoxFit.cover,
+                            fallbackIcon: Icons.volunteer_activism_outlined,
+                          ),
+                        ),
+                        if (fundraiser.isDemo)
+                          const Positioned(
+                            left: 4,
+                            bottom: 4,
+                            child: ColoredBox(
+                              color: AppColors.ink,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                child: Text('ДЕМО', style: TextStyle(color: AppColors.white, fontSize: 10)),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: AppSizes.p12),

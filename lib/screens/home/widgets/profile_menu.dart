@@ -3,7 +3,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/services/auth_service.dart';
 import '../../foundations/fund_dashboard_screen.dart';
+import '../../foundations/fund_application_screen.dart';
 import '../../foundations/fund_section_screens.dart';
 import '../../foundations/fundraiser_form_screen.dart';
 import '../../foundations/foundations_screen.dart';
@@ -17,6 +19,7 @@ abstract final class ProfileMenu {
   static Future<void> show(
     BuildContext context, {
     bool isFoundationAccount = false,
+    AppSession? session,
   }) async {
     final action = await showGeneralDialog<String>(
       context: context,
@@ -55,6 +58,7 @@ abstract final class ProfileMenu {
                       children: [
                         if (isFoundationAccount) ...[
                           _FoundationMenuHeader(
+                            name: session?.name,
                             onTap: () =>
                                 Navigator.pop(dialogContext, 'fund_profile'),
                           ),
@@ -129,6 +133,7 @@ abstract final class ProfileMenu {
                           ),
                         ] else ...[
                           _ProfileHeader(
+                            name: session?.name,
                             onTap: () => Navigator.pop(
                               dialogContext,
                               'profile',
@@ -146,6 +151,12 @@ abstract final class ProfileMenu {
                             label: 'Фонды',
                             onTap: () =>
                                 Navigator.pop(dialogContext, 'fundraisers'),
+                          ),
+                          _ProfileMenuItem(
+                            leading: const Icon(Icons.account_balance_outlined),
+                            label: 'Подать заявку от фонда',
+                            onTap: () =>
+                                Navigator.pop(dialogContext, 'fund_application'),
                           ),
                         ],
                         const Padding(
@@ -191,7 +202,7 @@ abstract final class ProfileMenu {
       case 'profile':
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => const ProfileScreen(),
+            builder: (_) => ProfileScreen(session: session),
           ),
         );
         return;
@@ -209,6 +220,13 @@ abstract final class ProfileMenu {
           ),
         );
         return;
+      case 'fund_application':
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const FundApplicationScreen(),
+          ),
+        );
+        return;
       case 'home':
         return;
       case 'fund_dashboard':
@@ -221,7 +239,7 @@ abstract final class ProfileMenu {
       case 'my_fundraisers':
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => const FundCampaignsScreen(),
+            builder: (_) => const FundDashboardScreen(),
           ),
         );
         return;
@@ -322,8 +340,9 @@ abstract final class ProfileMenu {
 
 class _ProfileHeader extends StatelessWidget {
   final VoidCallback onTap;
+  final String? name;
 
-  const _ProfileHeader({required this.onTap});
+  const _ProfileHeader({required this.onTap, this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -337,12 +356,12 @@ class _ProfileHeader extends StatelessWidget {
           padding: const EdgeInsets.all(AppSizes.p12),
           child: Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 25.0,
                 backgroundColor: AppColors.green,
                 child: Text(
-                  'А',
-                  style: TextStyle(
+                  name == null || name!.isEmpty ? 'А' : name!.characters.first.toUpperCase(),
+                  style: const TextStyle(
                     color: AppColors.white,
                     fontSize: 20.0,
                     fontWeight: FontWeight.w700,
@@ -355,7 +374,7 @@ class _ProfileHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Айгерим С.',
+                      name == null || name!.isEmpty ? 'Пользователь' : name!,
                       style: AppTextStyles.h3.copyWith(fontSize: 15.0),
                     ),
                     Text(
@@ -378,8 +397,9 @@ class _ProfileHeader extends StatelessWidget {
 
 class _FoundationMenuHeader extends StatelessWidget {
   final VoidCallback onTap;
+  final String? name;
 
-  const _FoundationMenuHeader({required this.onTap});
+  const _FoundationMenuHeader({required this.onTap, this.name});
 
   @override
   Widget build(BuildContext context) {
@@ -410,7 +430,10 @@ class _FoundationMenuHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Фонд «Умут»', style: AppTextStyles.h3),
+                    Text(
+                      name == null || name!.isEmpty ? 'Фонд' : name!,
+                      style: AppTextStyles.h3,
+                    ),
                     Text(
                       'Мой профиль',
                       style: AppTextStyles.body.copyWith(

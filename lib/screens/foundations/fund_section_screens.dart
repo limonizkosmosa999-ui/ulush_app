@@ -1,4 +1,7 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_images.dart';
 import '../../core/constants/app_sizes.dart';
@@ -751,6 +754,17 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
       ),
     );
     if (shouldSignOut == true && mounted) {
+      try {
+        await context.read<AuthService>().signOut();
+      } on AuthException catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(authErrorMessage(error))),
+          );
+        }
+        return;
+      }
+      if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const FundAuthScreen()),
         (route) => false,

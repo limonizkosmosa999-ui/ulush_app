@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import '../auth/auth_screen.dart';
 
@@ -23,7 +27,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
+        child: AdaptiveContainer(
+          maxWidth: 680.0,
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.p20,
             AppSizes.p12,
@@ -125,8 +131,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Future<void> _selectLanguage() async {
     final selected = await showModalBottomSheet<String>(
@@ -191,6 +198,17 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     );
 
     if (shouldSignOut == true && mounted) {
+      try {
+        await context.read<AuthService>().signOut();
+      } on AuthException catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(authErrorMessage(error))),
+          );
+        }
+        return;
+      }
+      if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
         (route) => false,

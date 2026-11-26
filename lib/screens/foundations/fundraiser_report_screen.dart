@@ -1,4 +1,8 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
@@ -6,10 +10,12 @@ import '../../shared/widgets/app_back_button.dart';
 
 class FundraiserReportScreen extends StatefulWidget {
   final String campaignTitle;
+  final String? campaignId;
 
   const FundraiserReportScreen({
     super.key,
     required this.campaignTitle,
+    this.campaignId,
   });
 
   @override
@@ -19,11 +25,9 @@ class FundraiserReportScreen extends StatefulWidget {
 
 class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
   final _videoController = TextEditingController();
-  final _spentController = TextEditingController(text: '14 780');
-  final _commentController = TextEditingController(
-    text: 'Остаток 220 сом пошёл на тетради. Дети поблагодарили всех!',
-  );
-  int _receiptCount = 0;
+  final _spentController = TextEditingController();
+  final _commentController = TextEditingController();
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -33,22 +37,74 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
     super.dispose();
   }
 
-  void _publishReport() {
-    final videoUri = Uri.tryParse(_videoController.text.trim());
+  Future<void> _publishReport() async {
+    if (_sending) return;
+    if (widget.campaignId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Это демо-сбор: отчёт не отправляется.'),
+      ));
+      return;
+    }
+    final videoUrl = _videoController.text.trim();
+    final videoUri = Uri.tryParse(videoUrl);
     final isVideoUrl = videoUri != null &&
+        RegExp(r'^https://(www\.youtube\.com|youtube\.com|youtu\.be)/[^\s]+$')
+            .hasMatch(videoUrl) &&
+        videoUri.scheme == 'https' &&
+        videoUri.userInfo.isEmpty &&
+        !videoUri.hasPort &&
+        videoUri.path.isNotEmpty &&
         (videoUri.host == 'youtube.com' ||
             videoUri.host == 'www.youtube.com' ||
             videoUri.host == 'youtu.be');
-    final amount = _spentController.text.replaceAll(RegExp(r'\D'), '');
-    if (!isVideoUrl || amount.isEmpty || _receiptCount == 0) {
+    final amountText = _spentController.text.trim();
+    final amount = int.tryParse(amountText.replaceAll(' ', ''));
+    final comment = _commentController.text.trim();
+    if (!isVideoUrl ||
+        videoUrl.length > 500 ||
+        !RegExp(r'^[0-9 ]+$').hasMatch(amountText) ||
+        amount == null || amount < 0 || amount > 1000000000 ||
+        comment.length > 2000) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Добавьте ссылку на YouTube, сумму и фото чеков'),
+          content: Text('Проверьте ссылку HTTPS на YouTube, сумму и длину комментария (до 2000 символов).'),
         ),
       );
       return;
     }
-    Navigator.of(context).pop(true);
+    setState(() => _sending = true);
+    try {
+      final auth = context.read<AuthService>();
+      final service = context.read<FundraiserService>();
+      final session = await auth.watchSession().first;
+      if (session?.foundationId == null) {
+        throw const AuthException('Foundation access required', code: 'permission_denied');
+      }
+      await service.submitReport(session!, FundReport(
+        campaignId: widget.campaignId!,
+        videoUrl: videoUrl,
+        spentAmount: amount,
+        comment: comment,
+        status: 'pending',
+      ));
+      if (mounted) Navigator.of(context).pop(true);
+    } on PostgrestException catch (error) {
+      debugPrint('Report submission failed: ${error.code}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Не удалось отправить отчёт. Проверьте доступ и соединение.'),
+        ));
+      }
+    } on AuthException catch (error) {
+      debugPrint('Report submission failed: ${error.code}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Не удалось отправить отчёт. Проверьте доступ и соединение.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -71,7 +127,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 height: 56,
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _publishReport,
+                  onPressed: _sending ? null : _publishReport,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.green,
                     foregroundColor: AppColors.white,
@@ -81,14 +137,14 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                     ),
                   ),
                   child: Text(
-                    'Опубликовать и отправить пуш',
+                    _sending ? 'Отправляем…' : 'Отправить на проверку',
                     style: AppTextStyles.button.copyWith(fontSize: 16),
                   ),
                 ),
               ),
               const SizedBox(height: AppSizes.p6),
               Text(
-                'Выплата уйдёт после проверки отчёта командой Ulush',
+                'После проверки отчёт можно будет опубликовать.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmallSoft,
               ),
@@ -128,7 +184,9 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                   Text(widget.campaignTitle, style: AppTextStyles.h3),
                   const SizedBox(height: AppSizes.p2),
                   Text(
-                    'Собрано 15 000 сом · 41 донор получит пуш',
+                    widget.campaignId == null
+                        ? 'Демонстрационный сбор'
+                        : 'Отчёт будет проверен командой Ulush',
                     style: AppTextStyles.bodySmallSoft,
                   ),
                 ],
@@ -151,7 +209,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 bottom: AppSizes.p14,
               ),
               child: Text(
-                'Видео загрузится на канал Ulush — вставьте ссылку',
+                'Загрузите видео самостоятельно и вставьте ссылку.',
                 style: AppTextStyles.bodySmallSoft,
               ),
             ),
@@ -165,26 +223,11 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 ),
               ),
             ),
-            _ReportField(
+            const _ReportField(
               label: 'ЧЕКИ И НАКЛАДНЫЕ',
-              child: OutlinedButton.icon(
-                onPressed: () => setState(() => _receiptCount += 2),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.ink,
-                  backgroundColor: AppColors.card,
-                  minimumSize: const Size.fromHeight(82),
-                  side: const BorderSide(color: Color(0xFFD6C5AA)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                  ),
-                ),
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: Text(
-                  _receiptCount == 0
-                      ? 'Добавить фото чеков'
-                      : 'Фото чеков ($_receiptCount)',
-                  style: AppTextStyles.h3,
-                ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSizes.p14),
+                child: Text('Загрузка чеков пока недоступна. Передайте их команде Ulush отдельно.'),
               ),
             ),
             _ReportField(
@@ -196,30 +239,6 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 decoration: const InputDecoration(
                   hintText: 'Расскажите, как прошла закупка и кому помогли',
                 ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(AppSizes.p14),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Выплата на счёт', style: AppTextStyles.h3),
-                        Text(
-                          'Фонд «Умут» ····4821',
-                          style: AppTextStyles.bodySmallSoft,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text('15 000 сом', style: AppTextStyles.price),
-                ],
               ),
             ),
           ],

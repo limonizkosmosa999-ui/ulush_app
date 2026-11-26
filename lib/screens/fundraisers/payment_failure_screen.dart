@@ -22,7 +22,9 @@ class PaymentFailureScreen extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSizes.p24),
-            child: Column(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const CircleAvatar(
@@ -89,7 +91,8 @@ class PaymentFailureScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }
 

@@ -1,26 +1,39 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../core/services/auth_service.dart';
 import '../../data/mock_data.dart';
 import '../../models/feed_video_item.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import 'profile_settings_screen.dart';
 import 'video_report_detail_screen.dart';
 import 'video_reports_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.session});
+  final AppSession? session;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final String _name = 'Айгерим С.';
+  String get _name => widget.session?.name.isNotEmpty == true
+      ? widget.session!.name
+      : 'Пользователь';
   String _email = 'aigerim.s@mail.com';
-  String _phoneNumber = '+996 706 406 011';
+  late String _phoneNumber;
   String _selectedCard = 'Visa ···· 4242';
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneNumber = widget.session?.phone ?? '';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +44,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
+        child: AdaptiveContainer(
+          maxWidth: 720.0,
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.p20,
             AppSizes.p12,
@@ -88,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: AppSizes.p2),
             Text(
-              'С нами с сентября 2026',
+              'Данные пожертвований ниже демонстрационные',
               textAlign: TextAlign.center,
               style: AppTextStyles.bodySoft,
             ),
@@ -174,14 +189,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _PersonalDataRow(
                     icon: Icons.mail_outline_rounded,
                     label: 'Email',
-                    value: _email,
-                    onEdit: _editEmail,
+                    value: widget.session?.email ?? _email,
+                    onEdit: widget.session == null ? _editEmail : null,
                   ),
                   const Divider(height: 1, color: AppColors.line),
                   _PersonalDataRow(
                     icon: Icons.phone_outlined,
                     label: 'Телефон',
-                    value: _phoneNumber,
+                    value: _phoneNumber.isEmpty ? 'Не указан' : _phoneNumber,
                     onEdit: _editPhoneNumber,
                   ),
                 ],
@@ -224,8 +239,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -253,7 +269,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       keyboardType: TextInputType.phone,
     );
     if (value != null && value.isNotEmpty && mounted) {
-      setState(() => _phoneNumber = value);
+      if (widget.session == null) {
+        setState(() => _phoneNumber = value);
+        return;
+      }
+      if (!RegExp(r'^\+?[0-9 ()-]{7,30}$').hasMatch(value) ||
+          value.replaceAll(RegExp(r'\D'), '').length < 7) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Введите корректный номер телефона')),
+        );
+        return;
+      }
+      try {
+        await context.read<AuthService>().updatePhone(value);
+        if (mounted) setState(() => _phoneNumber = value);
+      } on PostgrestException catch (error) {
+        debugPrint('Profile phone update failed: ${error.code}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Не удалось сохранить телефон')),
+          );
+        }
+      }
     }
   }
 
@@ -520,7 +557,7 @@ class _PersonalDataRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
 
   const _PersonalDataRow({
     required this.icon,
@@ -552,16 +589,17 @@ class _PersonalDataRow extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(
-            onPressed: onEdit,
-            child: Text(
-              'Изменить',
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.blue,
-                fontWeight: FontWeight.w700,
+          if (onEdit != null)
+            TextButton(
+              onPressed: onEdit,
+              child: Text(
+                'Изменить',
+                style: AppTextStyles.body.copyWith(
+                  color: AppColors.blue,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

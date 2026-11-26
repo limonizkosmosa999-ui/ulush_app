@@ -5,6 +5,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/feed_video_item.dart';
 import '../../screens/feed/widgets/receipt_bottom_sheet.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 
 class VideoReportDetailScreen extends StatefulWidget {
@@ -29,7 +30,9 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: AdaptiveContainer(
+          maxWidth: 720.0,
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.p20,
             AppSizes.p12,
@@ -115,7 +118,10 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
+    ),
+    bottomNavigationBar: AdaptiveContainer.bottomBar(
+      maxWidth: 720.0,
+      child: SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -175,8 +181,9 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _togglePlayback() {
     setState(() => _isPlaying = !_isPlaying);

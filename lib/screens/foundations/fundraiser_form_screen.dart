@@ -1,7 +1,13 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
+import '../../data/mock_data.dart';
+import '../../models/fundraiser.dart';
 import '../../shared/widgets/app_back_button.dart';
 
 class FundraiserFormScreen extends StatefulWidget {
@@ -12,16 +18,15 @@ class FundraiserFormScreen extends StatefulWidget {
 }
 
 class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
-  final _titleController =
-      TextEditingController(text: 'Продукты для детского дома №2');
-  final _beneficiaryController =
-      TextEditingController(text: 'Детский дом №2, Токмок · 24 ребёнка');
-  final _targetController = TextEditingController(text: '20 000');
-  final _deadlineController = TextEditingController(text: '7 ноября');
+  final _titleController = TextEditingController();
+  final _beneficiaryController = TextEditingController();
+  final _targetController = TextEditingController();
+  final _deadlineController = TextEditingController();
   final _itemControllers = <TextEditingController>[
-    TextEditingController(text: 'Крупы и макароны · 6 200'),
-    TextEditingController(text: 'Овощи и фрукты · 6 700'),
+    TextEditingController(),
   ];
+  String _categoryId = 'other';
+  bool _publishing = false;
 
   @override
   void dispose() {
@@ -41,22 +46,84 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
     });
   }
 
-  void _publish() {
+  Future<void> _publish() async {
+    if (_publishing) return;
+    final targetText = _targetController.text.trim();
     final target = int.tryParse(
-      _targetController.text.replaceAll(RegExp(r'\D'), ''),
+      targetText.replaceAll(' ', ''),
     );
-    if (_titleController.text.trim().isEmpty ||
-        _beneficiaryController.text.trim().isEmpty ||
+    final title = _titleController.text.trim();
+    final beneficiary = _beneficiaryController.text.trim();
+    final deadline = _deadlineController.text.trim();
+    final budget = <FundraiserBudgetItem>[];
+    for (final controller in _itemControllers) {
+      final item = controller.text.trim();
+      final separator = item.lastIndexOf(' · ');
+      final amount = separator < 0
+          ? null
+          : int.tryParse(item.substring(separator + 3).replaceAll(' ', ''));
+      final itemTitle = separator < 0 ? '' : item.substring(0, separator).trim();
+      if (itemTitle.isEmpty || itemTitle.length > 120 ||
+          itemTitle.contains('·') || itemTitle.contains('\n') ||
+          amount == null || amount <= 0 || amount > 1000000000) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Введите позиции сметы в формате «Название · сумма»'),
+        ));
+        return;
+      }
+      budget.add(FundraiserBudgetItem(title: itemTitle, amount: amount));
+    }
+    if (title.isEmpty || title.length > 120 ||
+        beneficiary.isEmpty || beneficiary.length > 300 ||
+        !RegExp(r'^[0-9 ]+$').hasMatch(targetText) ||
         target == null ||
         target <= 0 ||
-        _deadlineController.text.trim().isEmpty ||
-        _itemControllers.any((item) => item.text.trim().isEmpty)) {
+        target > 1000000000 ||
+        deadline.length > 100 ||
+        budget.length > 20 ||
+        budget.map((item) => '${item.title} · ${item.amount}').join('\n').length > 2000) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Заполните все поля сбора')),
+        const SnackBar(content: Text('Проверьте название, получателя и сумму сбора')),
       );
       return;
     }
-    Navigator.of(context).pop(_titleController.text.trim());
+    setState(() => _publishing = true);
+    try {
+      final auth = context.read<AuthService>();
+      final service = context.read<FundraiserService>();
+      final session = await auth.watchSession().first;
+      if (session?.foundationId == null) {
+        throw const AuthException('Foundation access required', code: 'permission_denied');
+      }
+      await service.publish(
+        session!,
+        FundraiserDraft(
+          title: title,
+          beneficiary: beneficiary,
+          target: target,
+          deadline: deadline.isEmpty ? 'Без срока' : deadline,
+          categoryId: _categoryId,
+          budget: budget,
+        ),
+      );
+      if (mounted) Navigator.of(context).pop(title);
+    } on PostgrestException catch (error) {
+      debugPrint('Fundraiser publication failed: ${error.code}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Не удалось опубликовать сбор. Проверьте доступ и соединение.'),
+        ));
+      }
+    } on AuthException catch (error) {
+      debugPrint('Fundraiser publication failed: ${error.code}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Не удалось опубликовать сбор. Проверьте доступ и соединение.'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _publishing = false);
+    }
   }
 
   @override
@@ -79,7 +146,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                 height: 56,
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _publish,
+                  onPressed: _publishing ? null : _publish,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.green,
                     foregroundColor: AppColors.white,
@@ -88,14 +155,14 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                     ),
                   ),
                   child: Text(
-                    'Опубликовать сбор',
+                    _publishing ? 'Публикуем…' : 'Опубликовать сбор',
                     style: AppTextStyles.button.copyWith(fontSize: 16),
                   ),
                 ),
               ),
               const SizedBox(height: AppSizes.p6),
               Text(
-                'После закупки загрузите видео или чек — пуш получат все доноры.',
+                'Платёжная система пока не подключена.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmallSoft,
               ),
@@ -136,10 +203,10 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                 children: [
                   Icon(Icons.add_photo_alternate_outlined, size: 26),
                   SizedBox(height: AppSizes.p6),
-                  Text('Добавить фото'),
+                  Text('Загрузка фото пока недоступна'),
                   SizedBox(height: AppSizes.p2),
                   Text(
-                    'Детдом, дети или то, что нужно купить',
+                    'Будет доступна после настройки хранилища',
                     style: TextStyle(color: AppColors.inkSoft, fontSize: 12),
                   ),
                 ],
@@ -153,6 +220,19 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
             _FormLabel(
               label: 'КОМУ ПОМОГАЕМ',
               child: _InputField(controller: _beneficiaryController),
+            ),
+            _FormLabel(
+              label: 'КАТЕГОРИЯ',
+              child: DropdownButtonFormField<String>(
+                initialValue: _categoryId,
+                items: [
+                  for (final category in MockData.fundraiserCategories)
+                    DropdownMenuItem(value: category.id, child: Text(category.title)),
+                ],
+                onChanged: _publishing
+                    ? null
+                    : (value) => setState(() => _categoryId = value!),
+              ),
             ),
             _FormLabel(
               label: 'ЧТО КУПИМ',
@@ -184,7 +264,9 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
-                        onPressed: _addItem,
+                        onPressed: _publishing || _itemControllers.length >= 20
+                            ? null
+                            : _addItem,
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.blue,
                           padding: EdgeInsets.zero,
@@ -220,34 +302,6 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: AppSizes.p8),
-            Container(
-              padding: const EdgeInsets.all(AppSizes.p14),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.account_balance_outlined),
-                  const SizedBox(width: AppSizes.p10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Счёт для выплаты', style: AppTextStyles.h3),
-                        Text(
-                          '✓ Фонд «Умут» ····4821',
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.green,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),

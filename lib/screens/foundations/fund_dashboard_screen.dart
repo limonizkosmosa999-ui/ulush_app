@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
-import '../../layout/main_layout.dart';
+import '../../layout/session_home.dart';
+import '../../models/fundraiser.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
+import '../fundraisers/fundraiser_detail_screen.dart';
 import 'fund_section_screens.dart';
 import 'fundraiser_form_screen.dart';
 import 'fundraiser_report_screen.dart';
@@ -16,6 +22,7 @@ class FundDashboardScreen extends StatefulWidget {
 }
 
 class _FundDashboardScreenState extends State<FundDashboardScreen> {
+  Stream<AppSession?>? _session;
   final List<_FundCampaign> _campaigns = [
     _FundCampaign(
       title: 'Продукты для д/д №2',
@@ -52,6 +59,12 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
   int get _unreportedCount =>
       _campaigns.where((campaign) => campaign.needsReport).length;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _session ??= context.read<AuthService>().watchSession();
+  }
+
   Future<void> _createCampaign() async {
     final title = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
@@ -59,17 +72,6 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
       ),
     );
     if (title == null || !mounted) return;
-    setState(() {
-      _campaigns.insert(
-        0,
-        _FundCampaign(
-          title: title,
-          amount: '0 / 20 000 сом',
-          details: 'Идёт сбор · только что опубликован',
-          progress: 0.001,
-        ),
-      );
-    });
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Новый сбор опубликован')),
     );
@@ -89,17 +91,30 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
         ..details = 'Отчёт отправлен · выплата на проверке';
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Отчёт отправлен на проверку')),
+      const SnackBar(content: Text('Демо: отчёт не был отправлен')),
     );
+  }
+
+  Future<void> _openRealReport(Fundraiser fundraiser) async {
+    final submitted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => FundraiserReportScreen(
+          campaignTitle: fundraiser.title,
+          campaignId: fundraiser.id,
+        ),
+      ),
+    );
+    if (submitted == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Отчёт отправлен на проверку')),
+      );
+    }
   }
 
   void _openFoundationHome() {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (_) => const MainLayout(
-          isAuthenticated: true,
-          isFoundationAccount: true,
-        ),
+        builder: (_) => const SessionHome(),
       ),
       (route) => false,
     );
@@ -113,6 +128,36 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<AppSession?>(
+      stream: _session,
+      builder: (context, sessionSnapshot) {
+        if (sessionSnapshot.hasError) {
+          return const Scaffold(body: Center(child: Text('Не удалось проверить доступ фонда.')));
+        }
+        if (!sessionSnapshot.hasData) {
+          if (sessionSnapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          }
+          return const Scaffold(body: Center(child: Text('Доступ фонда не подтверждён.')));
+        }
+        final foundationId = sessionSnapshot.data!.foundationId;
+        if (foundationId == null) {
+          return const Scaffold(body: Center(child: Text('Доступ фонда не подтверждён.')));
+        }
+        return _FoundationDashboardContent(
+          key: ValueKey(foundationId),
+          foundationId: foundationId,
+          builder: _buildDashboard,
+        );
+      },
+    );
+  }
+
+  Widget _buildDashboard(
+    BuildContext context,
+    AsyncSnapshot<List<Fundraiser>> snapshot,
+    AsyncSnapshot<List<FundReport>> reportSnapshot,
+  ) {
     final firstReport = _campaigns.firstWhere(
       (campaign) => campaign.needsReport,
       orElse: () => _campaigns.first,
@@ -122,35 +167,40 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
       backgroundColor: AppColors.background,
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p8,
-            AppSizes.p20,
-            AppSizes.p12,
-          ),
-          child: SizedBox(
-            height: 56,
-            child: FilledButton.icon(
-              onPressed: _createCampaign,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.ink,
-                foregroundColor: AppColors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        child: AdaptiveContainer.bottomBar(
+          maxWidth: 960.0,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.p20,
+              AppSizes.p8,
+              AppSizes.p20,
+              AppSizes.p12,
+            ),
+            child: SizedBox(
+              height: 56,
+              child: FilledButton.icon(
+                onPressed: _createCampaign,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.ink,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                  ),
                 ),
-              ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(
-                'Новый сбор',
-                style: AppTextStyles.button.copyWith(fontSize: 16),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(
+                  'Новый сбор',
+                  style: AppTextStyles.button.copyWith(fontSize: 16),
+                ),
               ),
             ),
           ),
         ),
       ),
       body: SafeArea(
-        child: ListView(
+        child: AdaptiveContainer(
+          maxWidth: 960.0,
+          child: ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.p20,
             AppSizes.p10,
@@ -158,6 +208,54 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
             AppSizes.p20,
           ),
           children: [
+            Text('Реальные сборы фонда', style: AppTextStyles.h2),
+            const SizedBox(height: AppSizes.p8),
+            if (snapshot.hasError)
+              const Text('Не удалось загрузить сборы фонда. Проверьте соединение.')
+            else if (!snapshot.hasData)
+              const Center(child: CircularProgressIndicator())
+            else if (snapshot.data!.isEmpty)
+              const Text('Вы ещё не создали сборы.')
+            else
+              for (final fundraiser in snapshot.data!) ...[
+                _CampaignCard(
+                  campaign: _FundCampaign(
+                    title: fundraiser.title,
+                    amount: '0 / ${fundraiser.targetAmount} сом',
+                    details: 'Опубликован · оплата пока недоступна',
+                  ),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => FundraiserDetailScreen(fundraiser: fundraiser),
+                  )),
+                  onReport: () => _openRealReport(fundraiser),
+                ),
+                const SizedBox(height: AppSizes.p8),
+              ],
+            const SizedBox(height: AppSizes.p16),
+            Text('Отчёты фонда', style: AppTextStyles.h2),
+            if (reportSnapshot.hasError)
+              const Text('Не удалось загрузить отчёты. Проверьте соединение.')
+            else if (!reportSnapshot.hasData)
+              const Center(child: CircularProgressIndicator())
+            else if (reportSnapshot.data!.isEmpty)
+              const Text('Отчётов пока нет.')
+            else
+              for (final report in reportSnapshot.data!)
+                ListTile(
+                  title: Text(
+                    snapshot.data?.where((item) => item.id == report.campaignId)
+                            .firstOrNull?.title ??
+                        'Сбор ${report.campaignId}',
+                  ),
+                  subtitle: Text(switch (report.status) {
+                    'approved' => 'Одобрен',
+                    'rejected' => 'Отклонён',
+                    _ => 'На проверке',
+                  }),
+                ),
+            const SizedBox(height: AppSizes.p16),
+            const Text('ДЕМО: данные ниже показаны для примера и не относятся к вашему фонду.'),
+            const SizedBox(height: AppSizes.p12),
             Row(
               children: [
                 AppBackButton(
@@ -294,7 +392,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                 ),
                 TextButton(
                   onPressed: () => _openFundPage(const FundCampaignsScreen()),
-                  child: const Text('Все ›'),
+                  child: const Text('Демо-сборы ›'),
                 ),
               ],
             ),
@@ -346,8 +444,48 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
+}
+}
+
+class _FoundationDashboardContent extends StatefulWidget {
+  const _FoundationDashboardContent({
+    super.key,
+    required this.foundationId,
+    required this.builder,
+  });
+
+  final String foundationId;
+  final Widget Function(
+    BuildContext,
+    AsyncSnapshot<List<Fundraiser>>,
+    AsyncSnapshot<List<FundReport>>,
+  ) builder;
+
+  @override
+  State<_FoundationDashboardContent> createState() => _FoundationDashboardContentState();
+}
+
+class _FoundationDashboardContentState extends State<_FoundationDashboardContent> {
+  Stream<List<Fundraiser>>? _fundraisers;
+  Stream<List<FundReport>>? _reports;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fundraisers ??= context.read<FundraiserService>().watchFoundation(widget.foundationId);
+    _reports ??= context.read<FundraiserService>().watchReports(widget.foundationId);
   }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<Fundraiser>>(
+        stream: _fundraisers,
+        builder: (context, fundraisers) => StreamBuilder<List<FundReport>>(
+          stream: _reports,
+          builder: (context, reports) => widget.builder(context, fundraisers, reports),
+        ),
+      );
 }
 
 class _FundCampaign {
@@ -407,8 +545,9 @@ class _FundStatCard extends StatelessWidget {
 class _CampaignCard extends StatelessWidget {
   final _FundCampaign campaign;
   final VoidCallback? onTap;
+  final VoidCallback? onReport;
 
-  const _CampaignCard({required this.campaign, this.onTap});
+  const _CampaignCard({required this.campaign, this.onTap, this.onReport});
 
   @override
   Widget build(BuildContext context) {
@@ -450,6 +589,11 @@ class _CampaignCard extends StatelessWidget {
                   color: campaign.isReported ? AppColors.green : null,
                 ),
               ),
+              if (onReport != null)
+                TextButton(
+                  onPressed: onReport,
+                  child: const Text('Отправить отчёт'),
+                ),
             ],
           ),
         ),

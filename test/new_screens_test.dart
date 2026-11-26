@@ -104,7 +104,7 @@ void main() {
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Айгерим С.'), findsOneWidget);
+    expect(find.text('Тестовый пользователь'), findsOneWidget);
     expect(find.text('Мой профиль'), findsOneWidget);
     expect(find.text('Мои пожертвования'), findsOneWidget);
     expect(find.text('Фонды'), findsOneWidget);
@@ -235,7 +235,7 @@ void main() {
     await tester.ensureVisible(find.text('Личные данные'));
     expect(find.text('Личные данные'), findsOneWidget);
     expect(find.text('Телефон'), findsOneWidget);
-    expect(find.text('+996 706 406 011'), findsOneWidget);
+    expect(find.text('Не указан'), findsOneWidget);
     await tester.ensureVisible(find.text('Банковская карта'));
     expect(find.text('Банковская карта'), findsOneWidget);
     expect(find.text('Visa ···· 4242'), findsOneWidget);

@@ -1,10 +1,23 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_sizes.dart';
 
-/// Конфигурация темы приложения Ulush в стиле iOS minimalist.
+/// Кастомный ScrollBehavior для плавной прокрутки мышью и тачпадом в веб-версии.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+      };
+}
+
+/// Конфигурация темы приложения Ulush в стиле iOS minimalist с адаптивностью для веба.
 abstract final class AppTheme {
   /// Светлая тема приложения по умолчанию.
   static ThemeData get lightTheme {
@@ -36,6 +49,15 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         ),
         margin: EdgeInsets.zero,
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.transparent,
+        constraints: BoxConstraints(maxWidth: 580),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        ),
       ),
       dividerTheme: const DividerThemeData(
         color: AppColors.line,

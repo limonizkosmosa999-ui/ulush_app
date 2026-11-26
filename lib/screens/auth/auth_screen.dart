@@ -1,9 +1,14 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_images.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../layout/main_layout.dart';
+import '../../layout/session_home.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../foundations/fund_auth_screen.dart';
 
 enum _AuthMode { signIn, signUp }
@@ -16,15 +21,13 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  static const _demoEmail = 'demo@ulush.kg';
-  static const _demoPassword = 'ulush123';
-
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   _AuthMode _mode = _AuthMode.signIn;
   bool _obscurePassword = true;
+  bool _busy = false;
   String? _signInError;
 
   @override
@@ -43,49 +46,52 @@ class _AuthScreenState extends State<AuthScreen> {
       backgroundColor: AppColors.background,
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p24,
-            AppSizes.p8,
-            AppSizes.p24,
-            AppSizes.p12,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  key: const ValueKey('continue-as-guest'),
-                  onPressed: _continueAsGuest,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.ink,
-                    side: const BorderSide(color: AppColors.line),
-                    minimumSize: const Size.fromHeight(54),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        child: AdaptiveContainer.bottomBar(
+          maxWidth: 440,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.p24,
+              AppSizes.p8,
+              AppSizes.p24,
+              AppSizes.p12,
+            ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('continue-as-guest'),
+                      onPressed: _continueAsGuest,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.ink,
+                        side: const BorderSide(color: AppColors.line),
+                        minimumSize: const Size.fromHeight(54),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                        ),
+                      ),
+                      icon: const Icon(Icons.person_outline_rounded),
+                      label: Text(
+                        'Продолжить как гость',
+                        style: AppTextStyles.button.copyWith(
+                          color: AppColors.ink,
+                          fontSize: 15,
+                        ),
+                      ),
                     ),
                   ),
-                  icon: const Icon(Icons.person_outline_rounded),
-                  label: Text(
-                    'Продолжить как гость',
-                    style: AppTextStyles.button.copyWith(
-                      color: AppColors.ink,
-                      fontSize: 15,
-                    ),
+                  const SizedBox(height: AppSizes.p6),
+                  Text(
+                    'Можно помогать без аккаунта',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.bodySmallSoft,
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: AppSizes.p6),
-              Text(
-                'Можно помогать без аккаунта',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySmallSoft,
-              ),
-            ],
+            ),
           ),
         ),
-      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -230,7 +236,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ? 'Пароль должен содержать минимум 6 символов'
                                   : null,
                         ),
-                        if (_signInError != null && isSignIn) ...[
+                        if (_signInError != null) ...[
                           const SizedBox(height: AppSizes.p12),
                           Text(
                             _signInError!,
@@ -244,7 +250,11 @@ class _AuthScreenState extends State<AuthScreen> {
                         SizedBox(
                           height: 56,
                           child: FilledButton(
-                            onPressed: isSignIn ? _signIn : _signUp,
+                            onPressed: _busy
+                                ? null
+                                : isSignIn
+                                    ? _signIn
+                                    : _signUp,
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.green,
                               foregroundColor: AppColors.white,
@@ -255,22 +265,26 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                             child: Text(
-                              isSignIn ? 'Войти' : 'Зарегистрироваться',
+                              _busy
+                                  ? 'Подождите…'
+                                  : isSignIn
+                                      ? 'Войти'
+                                      : 'Зарегистрироваться',
                               style: AppTextStyles.button.copyWith(
                                 fontSize: 16,
                               ),
                             ),
                           ),
                         ),
+                        if (isSignIn)
+                          TextButton(
+                            onPressed: _busy ? null : _resetPassword,
+                            child: const Text('Забыли пароль?'),
+                          ),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSizes.p16),
-                  Text(
-                    'Продолжая, вы соглашаетесь с условиями использования Ulush.',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodySmallSoft,
-                  ),
                 ],
               ),
             ),
@@ -339,44 +353,62 @@ class _AuthScreenState extends State<AuthScreen> {
     _formKey.currentState?.reset();
   }
 
-  void _signIn() {
+  Future<void> _signIn() => _authenticate(signUp: false);
+
+  Future<void> _signUp() => _authenticate(signUp: true);
+
+  Future<void> _authenticate({required bool signUp}) async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-
-    final email = _emailController.text.trim().toLowerCase();
-    final password = _passwordController.text;
-    if (email != _demoEmail || password != _demoPassword) {
-      setState(() => _signInError = 'Неверная почта или пароль.');
-      return;
+    setState(() {
+      _busy = true;
+      _signInError = null;
+    });
+    try {
+      final auth = context.read<AuthService>();
+      final email = _emailController.text.trim();
+      if (signUp) {
+        final signedIn = await auth.signUp(_nameController.text.trim(), email, _passwordController.text);
+        if (!signedIn) {
+          if (mounted) setState(() => _signInError = 'Проверьте почту и подтвердите регистрацию, затем войдите.');
+          return;
+        }
+      } else {
+        await auth.signIn(email, _passwordController.text);
+      }
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const SessionHome()),
+        (_) => false,
+      );
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _signInError = authErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const MainLayout(isAuthenticated: true),
-      ),
-    );
   }
 
-  void _signUp() {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Пока недоступно'),
-        content: const Text(
-          'Создание аккаунтов пока недоступно. '
-          'Подключение аккаунта будет настроено через сервер.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Понятно'),
-          ),
-        ],
-      ),
-    );
+  Future<void> _resetPassword() async {
+    final error = _validateEmail(_emailController.text);
+    if (error != null) {
+      setState(() => _signInError = error);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _signInError = null;
+    });
+    try {
+      await context.read<AuthService>().sendPasswordReset(_emailController.text.trim());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Если аккаунт существует, письмо для восстановления отправлено.'),
+      ));
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _signInError = authErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _continueAsGuest() {

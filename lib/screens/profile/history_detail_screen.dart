@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/impact_history_item.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 
 class HistoryDetailScreen extends StatelessWidget {
@@ -15,7 +16,9 @@ class HistoryDetailScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: AdaptiveContainer(
+          maxWidth: 720.0,
+          child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSizes.p20,
             AppSizes.p12,
@@ -75,8 +78,9 @@ class HistoryDetailScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class _DetailLine extends StatelessWidget {

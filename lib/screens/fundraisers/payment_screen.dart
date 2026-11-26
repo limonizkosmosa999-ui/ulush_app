@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/fundraiser.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import 'payment_failure_screen.dart';
 import 'payment_success_screen.dart';
@@ -33,10 +34,12 @@ class PaymentScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
+        child: AdaptiveContainer(
+          maxWidth: 580.0,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.p20,
                   AppSizes.p8,
@@ -136,8 +139,8 @@ class PaymentScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                     ),
                     child: Text(
-                      'После оплаты мы автоматически отправим вам чек и пуш, '
-                      'когда фонд опубликует видеоотчёт.',
+                      'Это демонстрация: настоящий платёж не выполняется, '
+                      'деньги фонду не переводятся.',
                       style: AppTextStyles.body.copyWith(fontSize: 13),
                     ),
                   ),
@@ -147,64 +150,68 @@ class PaymentScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p8,
-            AppSizes.p20,
-            AppSizes.p12,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 54,
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PaymentSuccessScreen(
-                        fundraiser: fundraiser,
-                        amount: amount,
-                      ),
-                    ),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.green,
-                    foregroundColor: AppColors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppSizes.cardRadius),
-                    ),
-                  ),
-                  child: Text(
-                    'Я оплатил',
-                    style: AppTextStyles.button.copyWith(fontSize: 16),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSizes.p4),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
+    ),
+    bottomNavigationBar: AdaptiveContainer.bottomBar(
+      maxWidth: 580.0,
+      child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.p20,
+          AppSizes.p8,
+          AppSizes.p20,
+          AppSizes.p12,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 54,
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).pushReplacement(
                   MaterialPageRoute<void>(
-                    builder: (_) => PaymentFailureScreen(
+                    builder: (_) => PaymentSuccessScreen(
                       fundraiser: fundraiser,
                       amount: amount,
                     ),
                   ),
                 ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.green,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppSizes.cardRadius),
+                  ),
+                ),
                 child: Text(
-                  'Оплата не прошла?',
-                  style: AppTextStyles.body.copyWith(color: AppColors.inkSoft),
+                  'Посмотреть демо подтверждения',
+                  style: AppTextStyles.button.copyWith(fontSize: 16),
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: AppSizes.p4),
+            TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PaymentFailureScreen(
+                    fundraiser: fundraiser,
+                    amount: amount,
+                  ),
+                ),
+              ),
+              child: Text(
+                'Оплата не прошла?',
+                style: AppTextStyles.body.copyWith(color: AppColors.inkSoft),
+              ),
+            ),
+          ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

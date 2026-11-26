@@ -38,13 +38,7 @@ class AppNetworkOrAssetImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageWidget = Image.asset(
-      imagePath,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
+    Widget placeholder() => Container(
           width: width,
           height: height,
           decoration: BoxDecoration(
@@ -61,6 +55,14 @@ class AppNetworkOrAssetImage extends StatelessWidget {
             ),
           ),
         );
+    if (imagePath.isEmpty) return placeholder();
+    final imageWidget = Image.asset(
+      imagePath,
+      width: width,
+      height: height,
+      fit: fit,
+      errorBuilder: (context, error, stackTrace) {
+        return placeholder();
       },
     );
 

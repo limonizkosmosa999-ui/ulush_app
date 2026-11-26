@@ -66,18 +66,17 @@ void main() {
     expect(find.text('Банковская карта'), findsNothing);
     expect(find.text('MBank'), findsNothing);
     expect(find.text('Оплатить 309 сом'), findsNothing);
-    expect(find.text('Я оплатил'), findsOneWidget);
+    expect(find.text('Посмотреть демо подтверждения'), findsOneWidget);
     expect(find.text('Оплата не прошла?'), findsOneWidget);
 
-    await tester.tap(find.text('Я оплатил'));
+    await tester.tap(find.text('Посмотреть демо подтверждения'));
     await tester.pumpAndSettle();
     expect(find.byType(PaymentSuccessScreen), findsOneWidget);
-    expect(find.text('Оплата прошла'), findsOneWidget);
+    expect(find.text('Демонстрация оплаты'), findsOneWidget);
     expect(find.text('300 сом'), findsOneWidget);
     expect(find.text('Скачать'), findsOneWidget);
     expect(find.text('Включить пуш о видеоотчёте'), findsNothing);
-    expect(
-        find.textContaining('автоматически пришлём вам пуш'), findsOneWidget);
+    expect(find.textContaining('Платёж не выполнялся'), findsOneWidget);
 
     await tester.tap(find.text('К сборам'));
     await tester.pumpAndSettle();
@@ -196,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PaymentScreen), findsOneWidget);
     expect(find.text('700 сом'), findsOneWidget);
-    expect(find.text('Я оплатил'), findsOneWidget);
+    expect(find.text('Посмотреть демо подтверждения'), findsOneWidget);
     expect(find.text('700 сом'), findsOneWidget);
   });
 }

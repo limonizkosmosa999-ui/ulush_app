@@ -18,9 +18,14 @@ class NotificationsScreen extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Container(
-        height: screenHeight * 0.73,
-        decoration: const BoxDecoration(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: Container(
+            key: const ValueKey('notifications-sheet'),
+            height: screenHeight * 0.73,
+            decoration: const BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppSizes.cardRadius + 12),
@@ -107,7 +112,9 @@ class NotificationsScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   void _openVideoReport(BuildContext context, String notificationId) {

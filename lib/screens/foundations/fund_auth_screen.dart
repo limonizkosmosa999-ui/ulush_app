@@ -1,9 +1,12 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
-import '../../core/constants/demo_credentials.dart';
 import '../../shared/widgets/app_back_button.dart';
+import 'fund_application_screen.dart';
 import 'fund_dashboard_screen.dart';
 
 class FundAuthScreen extends StatefulWidget {
@@ -18,6 +21,7 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _busy = false;
   String? _error;
 
   @override
@@ -125,7 +129,7 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
                     SizedBox(
                       height: 56,
                       child: FilledButton(
-                        onPressed: _signIn,
+                        onPressed: _busy ? null : _signIn,
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.green,
                           foregroundColor: AppColors.white,
@@ -135,10 +139,23 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
                           ),
                         ),
                         child: Text(
-                          'Войти в кабинет',
+                          _busy ? 'Подождите…' : 'Войти в кабинет',
                           style: AppTextStyles.button.copyWith(fontSize: 16),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: AppSizes.p12),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FundApplicationScreen(),
+                        ),
+                      ),
+                      child: const Text('Подать заявку от фонда'),
+                    ),
+                    TextButton(
+                      onPressed: _busy ? null : _resetPassword,
+                      child: const Text('Забыли пароль?'),
                     ),
                   ],
                 ),
@@ -166,22 +183,59 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
     );
   }
 
-  void _signIn() {
+  Future<void> _signIn() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final approved = await context.read<AuthService>().signInFoundation(
+            _emailController.text.trim(),
+            _passwordController.text,
+          );
+      if (!mounted) return;
+      if (!approved) {
+        setState(() => _error = 'Для этого аккаунта доступ фонда не одобрен.');
+        return;
+      }
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const FundDashboardScreen()),
+        (route) => false,
+      );
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _error = authErrorMessage(error));
+    } on PostgrestException catch (error) {
+      debugPrint('Foundation sign-in failed: ${error.code}');
+      if (mounted) {
+        setState(() => _error = 'Не удалось проверить доступ фонда. Попробуйте позже.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
-    final email = _emailController.text.trim().toLowerCase();
-    if (email != DemoCredentials.foundationEmail ||
-        _passwordController.text != DemoCredentials.foundationPassword) {
-      setState(() => _error = 'Неверная почта или пароль фонда.');
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      setState(() => _error = 'Введите корректную почту.');
       return;
     }
-
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => const FundDashboardScreen(),
-      ),
-      (route) => false,
-    );
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthService>().sendPasswordReset(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Если аккаунт существует, письмо для восстановления отправлено.'),
+      ));
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _error = authErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 }

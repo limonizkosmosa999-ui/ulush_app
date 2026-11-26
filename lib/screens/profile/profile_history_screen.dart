@@ -4,6 +4,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../data/mock_data.dart';
 import '../../models/donation_item.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import '../fundraisers/fundraiser_detail_screen.dart';
 import 'video_report_detail_screen.dart';
@@ -37,7 +38,9 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
+        child: AdaptiveContainer(
+          maxWidth: 720.0,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -122,8 +125,9 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   void _selectFilter(_DonationFilter filter) {
     setState(() => _filter = filter);

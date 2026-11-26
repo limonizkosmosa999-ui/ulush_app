@@ -1,30 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme/app_theme.dart';
+import 'core/services/auth_service.dart';
+import 'core/services/fundraiser_service.dart';
 import 'logic/feed/feed_cubit.dart';
 import 'logic/impact/impact_cubit.dart';
 import 'logic/notifications/notifications_cubit.dart';
-import 'layout/main_layout.dart';
-import 'firebase_options.dart';
-import 'core/services/notification_service.dart';
+import 'layout/session_home.dart';
 import 'screens/splash/splash_screen.dart';
+import 'screens/auth/password_reset_screen.dart';
+import 'core/services/clear_auth_url_stub.dart'
+    if (dart.library.js_interop) 'core/services/clear_auth_url_web.dart';
 
 /// Точка входа в мобильное приложение благотворительной платформы «Ulush».
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final initialUri = Uri.base;
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Supabase.initialize(
+    url: const String.fromEnvironment(
+      'SUPABASE_URL',
+      defaultValue: 'https://psbhfjtlqmfpqdwlsrxn.supabase.co',
+    ),
+    publishableKey: const String.fromEnvironment(
+      'SUPABASE_PUBLISHABLE_KEY',
+      defaultValue: 'sb_publishable_xIAMd1KeKOayRjoYpLI0Iw_p1C9brtq',
+    ),
+    authOptions: const FlutterAuthClientOptions(detectSessionInUri: !kIsWeb),
   );
 
-  // Регистрируем фоновый обработчик сразу после инициализации Firebase
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-  await NotificationService().init();
-
-  runApp(const UlushApp());
+  var recoveryLink = false;
+  String? callbackError;
+  if (kIsWeb) {
+    final fragment = Uri.splitQueryString(initialUri.fragment);
+    final params = {...initialUri.queryParameters, ...fragment};
+    final hasCallback = [
+      'code',
+      'access_token',
+      'error',
+      'error_code',
+      'error_description'
+    ].any(params.containsKey);
+    if (hasCallback) {
+      try {
+        final response =
+            await Supabase.instance.client.auth.getSessionFromUrl(initialUri);
+        recoveryLink = response.redirectType == 'passwordRecovery' ||
+            response.redirectType == 'recovery';
+      } on AuthException catch (error) {
+        debugPrint('Authentication link failed: ${error.code}');
+        callbackError =
+            'Ссылка недействительна или истекла, либо нет соединения. '
+            'Запросите новое письмо и откройте его в том же браузере.';
+      } finally {
+        clearAuthUrl();
+      }
+    } else if (initialUri.queryParameters['reset'] == '1') {
+      callbackError =
+          'Ссылка восстановления недействительна. Запросите новое письмо.';
+      clearAuthUrl();
+    }
+  }
+  runApp(UlushApp(recoveryLink: recoveryLink, callbackError: callbackError));
 }
 
 /// Корневой виджет приложения.
@@ -33,24 +72,71 @@ void main() async {
 /// Регистрирует ленту, уведомления и историю личного вклада.
 class UlushApp extends StatelessWidget {
   final bool showSplash;
+  final AuthService? authService;
+  final FundraiserService? fundraiserService;
+  final bool recoveryLink;
+  final String? callbackError;
 
-  const UlushApp({super.key, this.showSplash = true});
+  const UlushApp({
+    super.key,
+    this.showSplash = true,
+    this.authService,
+    this.fundraiserService,
+    this.recoveryLink = false,
+    this.callbackError,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
+    return MultiRepositoryProvider(
       providers: [
-        BlocProvider(create: (_) => NotificationsCubit()),
-        BlocProvider(create: (_) => GlobalFeedCubit()),
-        BlocProvider(create: (_) => ImpactCubit()),
+        RepositoryProvider<AuthService>(
+          create: (_) =>
+              authService ?? SupabaseAuthService(Supabase.instance.client),
+        ),
+        RepositoryProvider<FundraiserService>(
+          create: (_) =>
+              fundraiserService ??
+              SupabaseFundraiserService(Supabase.instance.client),
+        ),
       ],
-      child: MaterialApp(
-        title: 'Ulush',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        home: showSplash
-            ? const SplashScreen(nextScreen: MainLayout())
-            : const MainLayout(),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => NotificationsCubit()),
+          BlocProvider(create: (_) => GlobalFeedCubit()),
+          BlocProvider(create: (_) => ImpactCubit()),
+        ],
+        child: MaterialApp(
+          title: 'Ulush',
+          debugShowCheckedModeBanner: false,
+          scrollBehavior: const AppScrollBehavior(),
+          theme: AppTheme.lightTheme,
+          home: callbackError != null
+              ? Builder(
+                  builder: (context) => Scaffold(
+                          body: SafeArea(
+                              child: Center(
+                                  child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text(callbackError!),
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(context).pushReplacement(
+                              MaterialPageRoute<void>(
+                                  builder: (_) => const SessionHome()),
+                            ),
+                            child: const Text('На главную'),
+                          ),
+                        ]),
+                      )))))
+              : recoveryLink
+                  ? const PasswordResetScreen()
+                  : showSplash
+                      ? const SplashScreen(nextScreen: SessionHome())
+                      : const SessionHome(),
+        ),
       ),
     );
   }
