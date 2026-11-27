@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/constants/app_colors.dart';
 
 /// Анимированный сплеш-скрин приложения Ulush.
 ///
 /// Последовательность анимации:
-/// 1. Белый экран (300мс)
+/// 1. Фирменный фон (300мс)
 /// 2. Мягкое появление логотипа строго по центру экрана (easeOutCubic)
 /// 3. Плавный кинематографичный переход (easeInOutCubic):
 ///    логотип скользит из центра влево и масштабируется к финальному размеру,
@@ -149,7 +150,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _runSequence() async {
-    // 1. Короткая белая пауза перед стартом
+    // 1. Короткая пауза перед стартом
     await Future.delayed(const Duration(milliseconds: 350));
     if (!mounted) return;
 
@@ -198,7 +199,7 @@ class _SplashScreenState extends State<SplashScreen>
     final double centerOffset = (_spacing + _measuredTextWidth) / 2.0;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: FadeTransition(
         opacity: _exitFade,
         child: Center(

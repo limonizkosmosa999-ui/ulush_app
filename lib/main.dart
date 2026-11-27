@@ -10,6 +10,7 @@ import 'logic/impact/impact_cubit.dart';
 import 'logic/notifications/notifications_cubit.dart';
 import 'layout/session_home.dart';
 import 'screens/splash/splash_screen.dart';
+import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/auth/password_reset_screen.dart';
 import 'core/services/clear_auth_url_stub.dart'
     if (dart.library.js_interop) 'core/services/clear_auth_url_web.dart';
@@ -134,7 +135,7 @@ class UlushApp extends StatelessWidget {
               : recoveryLink
                   ? const PasswordResetScreen()
                   : showSplash
-                      ? const SplashScreen(nextScreen: SessionHome())
+                      ? const SplashScreen(nextScreen: OnboardingGate())
                       : const SessionHome(),
         ),
       ),
