@@ -6,6 +6,7 @@ import 'package:ulush/models/fundraiser.dart';
 
 class FakeFundraiserService implements FundraiserService {
   final List<Fundraiser> items = [];
+  bool failProgressUpdate = false;
   final _changes = StreamController<List<Fundraiser>>.broadcast();
   final List<FundReport> reports = [];
   final _reportChanges = StreamController<List<FundReport>>.broadcast();
@@ -18,6 +19,24 @@ class FakeFundraiserService implements FundraiserService {
 
   @override
   Stream<List<Fundraiser>> watchFoundation(String foundationId) => watchAll();
+
+  @override
+  Stream<Fundraiser?> watchFundraiser(String id) => watchAll()
+      .map((items) => items.where((item) => item.id == id).firstOrNull);
+
+  @override
+  Future<Fundraiser> updateCollectedAmount(
+      AppSession session, String fundraiserId, int amount) async {
+    if (failProgressUpdate) throw Exception('Test update failure');
+    final index = items.indexWhere((item) => item.id == fundraiserId);
+    if (session.foundationId == null || index < 0) {
+      throw StateError('Fundraiser access required');
+    }
+    final updated = items[index].withCollectedAmount(amount);
+    items[index] = updated;
+    _changes.add(List.of(items));
+    return updated;
+  }
 
   @override
   Stream<List<FundReport>> watchReports(String foundationId) async* {
@@ -35,6 +54,7 @@ class FakeFundraiserService implements FundraiserService {
   Future<void> publish(AppSession session, FundraiserDraft draft) async {
     items.add(Fundraiser(
       id: 'real-${items.length}',
+      foundationId: session.foundationId,
       categoryId: draft.categoryId,
       badge: 'СБОР',
       isUrgent: false,

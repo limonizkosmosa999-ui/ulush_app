@@ -103,15 +103,6 @@ abstract final class ProfileMenu {
                             ),
                           ),
                           _ProfileMenuItem(
-                            leading: const Icon(Icons.flag_outlined),
-                            label: 'Мои сборы',
-                            trailing: '1',
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'my_fundraisers',
-                            ),
-                          ),
-                          _ProfileMenuItem(
                             leading: const Icon(Icons.add_rounded),
                             label: 'Создать сбор',
                             onTap: () => Navigator.pop(
@@ -155,8 +146,8 @@ abstract final class ProfileMenu {
                           _ProfileMenuItem(
                             leading: const Icon(Icons.account_balance_outlined),
                             label: 'Подать заявку от фонда',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'fund_application'),
+                            onTap: () => Navigator.pop(
+                                dialogContext, 'fund_application'),
                           ),
                         ],
                         const Padding(
@@ -230,13 +221,6 @@ abstract final class ProfileMenu {
       case 'home':
         return;
       case 'fund_dashboard':
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const FundDashboardScreen(),
-          ),
-        );
-        return;
-      case 'my_fundraisers':
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => const FundDashboardScreen(),
@@ -360,7 +344,9 @@ class _ProfileHeader extends StatelessWidget {
                 radius: 25.0,
                 backgroundColor: AppColors.green,
                 child: Text(
-                  name == null || name!.isEmpty ? 'А' : name!.characters.first.toUpperCase(),
+                  name == null || name!.isEmpty
+                      ? 'А'
+                      : name!.characters.first.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.white,
                     fontSize: 20.0,

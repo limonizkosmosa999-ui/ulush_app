@@ -12,6 +12,7 @@ class FundraiserBudgetItem {
 /// Данные сбора, созданного благотворительным фондом.
 class Fundraiser {
   final String id;
+  final String? foundationId;
   final String categoryId;
   final String badge;
   final bool isUrgent;
@@ -31,6 +32,7 @@ class Fundraiser {
 
   const Fundraiser({
     required this.id,
+    this.foundationId,
     required this.categoryId,
     required this.badge,
     required this.isUrgent,
@@ -53,4 +55,25 @@ class Fundraiser {
     if (targetAmount <= 0) return 0;
     return (collectedAmount / targetAmount).clamp(0.0, 1.0);
   }
+
+  Fundraiser withCollectedAmount(int amount) => Fundraiser(
+        id: id,
+        foundationId: foundationId,
+        categoryId: categoryId,
+        badge: badge,
+        isUrgent: isUrgent,
+        title: title,
+        subtitle: subtitle,
+        imagePath: imagePath,
+        collectedAmount: amount,
+        targetAmount: targetAmount,
+        foundationName: foundationName,
+        foundationInitial: foundationInitial,
+        deadline: deadline,
+        donorCount: donorCount,
+        reportCount: reportCount,
+        budget: budget,
+        nextSteps: nextSteps,
+        isDemo: isDemo,
+      );
 }

@@ -56,15 +56,19 @@ class AppNetworkOrAssetImage extends StatelessWidget {
           ),
         );
     if (imagePath.isEmpty) return placeholder();
-    final imageWidget = Image.asset(
-      imagePath,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (context, error, stackTrace) {
-        return placeholder();
-      },
-    );
+    final isNetwork = Uri.tryParse(imagePath)?.scheme == 'https' ||
+        Uri.tryParse(imagePath)?.scheme == 'http';
+    final imageWidget = isNetwork
+        ? Image.network(imagePath,
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (context, error, stackTrace) => placeholder())
+        : Image.asset(imagePath,
+            width: width,
+            height: height,
+            fit: fit,
+            errorBuilder: (context, error, stackTrace) => placeholder());
 
     if (borderRadius != null) {
       return ClipRRect(

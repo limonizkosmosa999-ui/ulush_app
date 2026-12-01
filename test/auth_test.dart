@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ulush/main.dart';
 import 'package:ulush/core/services/auth_service.dart';
+import 'package:ulush/core/services/fundraiser_service.dart';
+import 'package:ulush/models/fundraiser.dart';
+import 'package:ulush/main.dart';
 import 'package:ulush/screens/auth/auth_screen.dart';
 import 'package:ulush/screens/foundations/fund_auth_screen.dart';
 import 'package:ulush/screens/foundations/fund_application_screen.dart';
 import 'package:ulush/screens/foundations/fund_dashboard_screen.dart';
 import 'package:ulush/screens/foundations/fundraiser_form_screen.dart';
+import 'package:ulush/screens/fundraisers/fundraiser_detail_screen.dart';
 import 'package:ulush/screens/foundations/fund_section_screens.dart';
 import 'package:ulush/screens/home/home_screen.dart';
 import 'fake_auth_service.dart';
@@ -113,6 +116,10 @@ void main() {
   });
 
   testWidgets('foundation has a separate sign-in and cabinet', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(UlushApp(
         showSplash: false,
         authService: FakeAuthService(),
@@ -162,18 +169,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AuthScreen), findsNothing);
     expect(find.text('Фонд «Умут»'), findsWidgets);
-    expect(find.text('Мои сборы'), findsOneWidget);
+    expect(find.text('Мои сборы'), findsNothing);
     expect(find.text('Создать сбор'), findsOneWidget);
     expect(find.text('Мои пожертвования'), findsOneWidget);
 
-    await tester.tap(find.text('Мои сборы'));
-    await tester.pumpAndSettle();
-    expect(find.byType(FundDashboardScreen), findsOneWidget);
-    await tester.tap(find.byTooltip('Назад'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Profile'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Отчёты'));
     await tester.pumpAndSettle();
     expect(find.byType(FundReportsScreen), findsOneWidget);
@@ -211,11 +210,15 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Мои сборы'), findsOneWidget);
+    expect(find.text('Мои сборы'), findsNothing);
   });
 
   testWidgets('foundation can submit a report and publish a fundraiser',
       (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final fundraiserService = FakeFundraiserService();
     await tester.pumpWidget(UlushApp(
         showSplash: false,
@@ -234,14 +237,48 @@ void main() {
     await tester.tap(find.text('Войти в кабинет'));
     await tester.pumpAndSettle();
 
+    expect(tester.takeException(), isNull);
+    final dashboardList = find
+        .descendant(
+          of: find.byType(FundDashboardScreen),
+          matching: find.byType(ListView),
+        )
+        .first;
+    expect(tester.getBottomLeft(dashboardList).dy,
+        greaterThan(tester.getTopLeft(find.text('Новый сбор')).dy));
+    await tester.scrollUntilVisible(
+      find.text('Счёт для выплат'),
+      500,
+      scrollable: find
+          .descendant(
+            of: find.byType(FundDashboardScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.drag(dashboardList, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    final createButton = find
+        .ancestor(
+          of: find.text('Новый сбор'),
+          matching: find.byType(FilledButton),
+        )
+        .first;
+    expect(tester.getBottomLeft(find.text('Счёт для выплат')).dy,
+        lessThan(tester.getTopLeft(createButton).dy));
+    expect(find.text('Новый сбор'), findsOneWidget);
     await tester.tap(find.text('Новый сбор'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.enterText(
         find.byType(TextField).at(0), 'Новый настоящий сбор');
     await tester.enterText(find.byType(TextField).at(1), 'Получатель');
-    await tester.enterText(find.byType(TextField).at(2), 'Продукты · 20000');
+    await tester.enterText(find.byType(TextField).at(2), 'Продукты');
+    await tester.enterText(find.byType(TextField).at(3), '15000');
+    await tester.pump();
+    expect(find.text('Итого по товарам: 15000 сом'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('СУММА'),
+      find.text('СУММА СБОРА'),
       200,
       scrollable: find
           .descendant(
@@ -250,23 +287,78 @@ void main() {
           )
           .first,
     );
+    expect(tester.takeException(), isNull);
     await tester.enterText(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is TextField && widget.decoration?.suffixText == 'сом',
-      ),
+      find.byType(TextField).at(4),
       '20000',
     );
+    await tester.ensureVisible(find.text('Без срока'));
+    await tester.tap(find.text('Без срока'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Убрать срок'), findsOneWidget);
+    await tester.tap(find.byTooltip('Убрать срок'));
+    await tester.pumpAndSettle();
+    expect(find.text('Без срока'), findsOneWidget);
     await tester.tap(find.text('Опубликовать сбор'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(find.byType(FundDashboardScreen), findsOneWidget);
+    await tester.drag(dashboardList, const Offset(0, 3000));
+    await tester.pumpAndSettle();
     expect(find.text('Новый настоящий сбор'), findsOneWidget);
+    await tester.tap(find.text('Новый настоящий сбор'));
+    await tester.pumpAndSettle();
+    expect(find.text('Изменить собранную сумму'), findsOneWidget);
+    await tester.tap(find.text('Изменить собранную сумму'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '1000000001');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Введите сумму от 0 до 1 000 000 000 сом'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '15000');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Собрано 15 000 сом'), findsOneWidget);
+    final progress = tester.widget<LinearProgressIndicator>(find.descendant(
+        of: find.byType(FundraiserDetailScreen),
+        matching: find.byType(LinearProgressIndicator)));
+    expect(progress.value, 0.75);
+    expect(fundraiserService.items.single.collectedAmount, 15000);
+    fundraiserService.failProgressUpdate = true;
+    await tester.tap(find.text('Изменить собранную сумму'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '20000');
+    await tester.tap(find.text('Сохранить'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Не удалось сохранить сумму'), findsOneWidget);
+    expect(find.text('Собрано 15 000 сом'), findsOneWidget);
+    fundraiserService.failProgressUpdate = false;
+    await tester.tap(find.byTooltip('Назад'));
+    await tester.pumpAndSettle();
+    expect(find.text('15000 / 20000 сом'), findsOneWidget);
+    await tester.ensureVisible(find.text('Новый настоящий сбор'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     await tester.ensureVisible(find.text('Отправить отчёт'));
+    expect(tester.takeException(), isNull);
     await tester.tap(find.text('Отправить отчёт'));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Фонд: Тестовый фонд'), findsOneWidget);
+    expect(find.text('Продукты — 15000 сом'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('ССЫЛКА НА ВИДЕО (YOUTUBE)'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(tester.takeException(), isNull);
     await tester.enterText(
       find.byType(TextField).at(0),
-      'https://youtube.com/watch?v=ulush-report',
+      'youtube.com/watch?v=ulush-report',
     );
     await tester.enterText(find.byType(TextField).at(1), '19000');
     await tester.tap(find.text('Отправить на проверку'));
@@ -274,6 +366,66 @@ void main() {
     expect(fundraiserService.reports, hasLength(1));
     expect(fundraiserService.reports.single.campaignId, 'real-0');
     expect(fundraiserService.reports.single.status, 'pending');
+    expect(fundraiserService.reports.single.videoUrl,
+        'https://youtube.com/watch?v=ulush-report');
+    expect(fundraiserService.items.single.budget.single.amount, 15000);
+    expect(fundraiserService.items.single.targetAmount, 20000);
+  });
+
+  testWidgets('public fundraiser details receive live progress updates',
+      (tester) async {
+    final service = FakeFundraiserService();
+    final auth = FakeAuthService();
+    const owner = AppSession(
+        uid: 'owner',
+        email: 'fund@example.org',
+        name: 'Фонд',
+        foundationId: 'approved-foundation');
+    await service.publish(
+      owner,
+      const FundraiserDraft(
+        title: 'Реальный сбор',
+        beneficiary: 'Получатель',
+        target: 20000,
+        deadline: 'Без срока',
+        categoryId: 'food',
+        budget: [FundraiserBudgetItem(title: 'Продукты', amount: 20000)],
+      ),
+    );
+    await tester.pumpWidget(MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<FundraiserService>.value(value: service),
+        RepositoryProvider<AuthService>.value(value: auth),
+      ],
+      child: MaterialApp(
+          home: FundraiserDetailScreen(fundraiser: service.items.single)),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Изменить собранную сумму'), findsNothing);
+    await auth.signInFoundation('fund@ulush.kg', 'UlushFund2026!');
+    await tester.pumpAndSettle();
+    expect(find.text('Изменить собранную сумму'), findsOneWidget);
+    await auth.signOut();
+    await tester.pumpAndSettle();
+    expect(find.text('Изменить собранную сумму'), findsNothing);
+    await service.updateCollectedAmount(owner, service.items.single.id, 25000);
+    await tester.pumpAndSettle();
+    expect(find.text('Собрано 25 000 сом'), findsOneWidget);
+    expect(
+        tester
+            .widget<LinearProgressIndicator>(
+                find.byType(LinearProgressIndicator))
+            .value,
+        1);
+    await service.updateCollectedAmount(owner, service.items.single.id, 0);
+    await tester.pumpAndSettle();
+    expect(find.text('Собрано 0 сом'), findsOneWidget);
+    expect(
+        tester
+            .widget<LinearProgressIndicator>(
+                find.byType(LinearProgressIndicator))
+            .value,
+        0);
   });
 
   testWidgets('guest can return to home without signing in', (tester) async {

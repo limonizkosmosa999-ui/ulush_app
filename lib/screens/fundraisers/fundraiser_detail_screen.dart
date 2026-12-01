@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
@@ -26,10 +31,69 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
 
   int _amount = 300;
   bool _isCustomAmount = false;
+  bool _savingCollectedAmount = false;
+  bool _progressConnectionError = false;
+  bool _accessConnectionError = false;
+  late Fundraiser _fundraiser;
+  AppSession? _session;
+  StreamSubscription<Fundraiser?>? _fundraiserSubscription;
+  StreamSubscription<AppSession?>? _sessionSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _fundraiser = widget.fundraiser;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_fundraiser.isDemo && _fundraiserSubscription == null) {
+      _sessionSubscription = context.read<AuthService>().watchSession().listen(
+        (session) {
+          if (mounted) {
+            setState(() {
+              _session = session;
+              _accessConnectionError = false;
+            });
+          }
+        },
+        onError: (Object error, StackTrace stack) {
+          debugPrint('Foundation access check failed: $error');
+          if (mounted) {
+            setState(() {
+              _session = null;
+              _accessConnectionError = true;
+            });
+          }
+        },
+      );
+      _fundraiserSubscription = context
+          .read<FundraiserService>()
+          .watchFundraiser(_fundraiser.id)
+          .listen((fundraiser) {
+        if (!mounted) return;
+        setState(() {
+          if (fundraiser != null) _fundraiser = fundraiser;
+          _progressConnectionError = fundraiser == null;
+        });
+      }, onError: (Object error, StackTrace stack) {
+        debugPrint('Fundraiser updates failed: $error');
+        if (mounted) setState(() => _progressConnectionError = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _fundraiserSubscription?.cancel();
+    _sessionSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final fundraiser = widget.fundraiser;
+    final fundraiser = _fundraiser;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -109,6 +173,30 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                       _buildFoundationCard(fundraiser),
                       const SizedBox(height: AppSizes.p12),
                       _buildProgress(fundraiser),
+                      if (!fundraiser.isDemo) ...[
+                        const SizedBox(height: AppSizes.p6),
+                        Text(
+                          _progressConnectionError
+                              ? 'Не удалось обновить данные сбора. Обновите страницу.'
+                              : 'Сумму указывает фонд вручную; оплата пока не подключена.',
+                          style: AppTextStyles.bodySmallSoft,
+                        ),
+                      ],
+                      if (_accessConnectionError)
+                        const Text(
+                            'Не удалось проверить доступ фонда. Обновите страницу.')
+                      else if (!fundraiser.isDemo &&
+                          fundraiser.foundationId != null &&
+                          _session?.foundationId == fundraiser.foundationId)
+                        TextButton.icon(
+                          onPressed: _savingCollectedAmount
+                              ? null
+                              : _editCollectedAmount,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(_savingCollectedAmount
+                              ? 'Сохраняем…'
+                              : 'Изменить собранную сумму'),
+                        ),
                       const SizedBox(height: AppSizes.p20),
                       Text(
                         'Что купит фонд',
@@ -136,6 +224,48 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
         child: _buildDonationBar(),
       ),
     );
+  }
+
+  Future<void> _editCollectedAmount() async {
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (_) =>
+          _CollectedAmountDialog(initialAmount: _fundraiser.collectedAmount),
+    );
+    if (amount == null || !mounted) return;
+    setState(() => _savingCollectedAmount = true);
+    try {
+      final session = await context.read<AuthService>().watchSession().first;
+      if (!mounted) return;
+      if (session?.foundationId == null) {
+        throw Exception('Foundation access required');
+      }
+      final updated =
+          await context.read<FundraiserService>().updateCollectedAmount(
+                session!,
+                _fundraiser.id,
+                amount,
+              );
+      if (!mounted) return;
+      setState(() => _fundraiser = updated);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Собранная сумма обновлена')),
+        );
+    } on Exception catch (error) {
+      debugPrint('Updating fundraiser progress failed: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+            content: Text(
+                'Не удалось сохранить сумму. Проверьте доступ и соединение; обновите страницу перед повтором.'),
+          ));
+      }
+    } finally {
+      if (mounted) setState(() => _savingCollectedAmount = false);
+    }
   }
 
   Widget _buildHero(Fundraiser fundraiser) {
@@ -215,8 +345,9 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
           ),
         ),
         const SizedBox(height: AppSizes.p6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: AppSizes.p8,
+          runSpacing: AppSizes.p4,
           children: [
             Text(
               'Собрано ${_formatAmount(fundraiser.collectedAmount)} сом',
@@ -410,12 +541,74 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PaymentScreen(
-          fundraiser: widget.fundraiser,
+          fundraiser: _fundraiser,
           amount: _amount,
         ),
       ),
     );
   }
+}
+
+class _CollectedAmountDialog extends StatefulWidget {
+  const _CollectedAmountDialog({required this.initialAmount});
+  final int initialAmount;
+
+  @override
+  State<_CollectedAmountDialog> createState() => _CollectedAmountDialogState();
+}
+
+class _CollectedAmountDialogState extends State<_CollectedAmountDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: '${widget.initialAmount}');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Собранная сумма'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+                'Укажите общую сумму, уже поступившую фонду, а не новое поступление.'),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              onChanged: (_) => setState(() => _error = null),
+              decoration: InputDecoration(suffixText: 'сом', errorText: _error),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Отмена')),
+          FilledButton(
+            onPressed: () {
+              final amount = int.tryParse(_controller.text);
+              if (amount == null || amount < 0 || amount > 1000000000) {
+                setState(
+                    () => _error = 'Введите сумму от 0 до 1 000 000 000 сом');
+                return;
+              }
+              Navigator.pop(context, amount);
+            },
+            child: const Text('Сохранить'),
+          ),
+        ],
+      );
 }
 
 class _CustomAmountDialog extends StatefulWidget {

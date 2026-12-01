@@ -2,11 +2,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/services/auth_service.dart';
+import '../../core/services/fundraiser_service.dart';
+import '../../models/fundraiser.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_images.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../shared/widgets/app_back_button.dart';
+import '../../shared/widgets/adaptive_container.dart';
 import 'fund_auth_screen.dart';
 import 'fundraiser_form_screen.dart';
 import 'fundraiser_report_screen.dart';
@@ -62,137 +65,143 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            const FundPageHeader(
-              title: 'Профиль фонда',
-              showSettings: true,
-            ),
-            const SizedBox(height: AppSizes.p16),
-            const Center(
-              child: CircleAvatar(
-                radius: 54,
-                backgroundColor: AppColors.green,
-                child: Text(
-                  'У',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 42,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+        child: AdaptiveContainer(
+            maxWidth: 720,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p12,
+                AppSizes.p20,
+                AppSizes.p24,
               ),
-            ),
-            const SizedBox(height: AppSizes.p8),
-            Text(
-              'Фонд «Умут»',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.h1.copyWith(fontSize: 26),
-            ),
-            const SizedBox(height: AppSizes.p6),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.p12,
-                  vertical: AppSizes.p6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.kit,
-                  borderRadius: BorderRadius.circular(AppSizes.pillRadius),
-                ),
-                child: Text(
-                  '✓ Проверен командой Ulush',
-                  style: AppTextStyles.body.copyWith(color: AppColors.green),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSizes.p10),
-            Text(
-              'Помогаем детским домам Чуйской области с 2019 года: питание, одежда, школа.',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySoft,
-            ),
-            const SizedBox(height: AppSizes.p20),
-            const Row(
               children: [
-                Expanded(
-                  child: _FundMetric(
-                    value: '142 000',
-                    label: 'сом собрано',
-                    highlighted: true,
+                const FundPageHeader(
+                  title: 'Профиль фонда',
+                  showSettings: true,
+                ),
+                const SizedBox(height: AppSizes.p16),
+                const Center(
+                  child: CircleAvatar(
+                    radius: 54,
+                    backgroundColor: AppColors.green,
+                    child: Text(
+                      'У',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 42,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-                SizedBox(width: AppSizes.p8),
-                Expanded(child: _FundMetric(value: '34', label: 'сбора')),
-                SizedBox(width: AppSizes.p8),
-                Expanded(child: _FundMetric(value: '31', label: 'отчёт')),
+                const SizedBox(height: AppSizes.p8),
+                Text(
+                  'Фонд «Умут»',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.h1.copyWith(fontSize: 26),
+                ),
+                const SizedBox(height: AppSizes.p6),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.p12,
+                      vertical: AppSizes.p6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.kit,
+                      borderRadius: BorderRadius.circular(AppSizes.pillRadius),
+                    ),
+                    child: Text(
+                      '✓ Проверен командой Ulush',
+                      style:
+                          AppTextStyles.body.copyWith(color: AppColors.green),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSizes.p10),
+                Text(
+                  'Помогаем детским домам Чуйской области с 2019 года: питание, одежда, школа.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodySoft,
+                ),
+                const SizedBox(height: AppSizes.p20),
+                const Row(
+                  children: [
+                    Expanded(
+                      child: _FundMetric(
+                        value: '142 000',
+                        label: 'сом собрано',
+                        highlighted: true,
+                      ),
+                    ),
+                    SizedBox(width: AppSizes.p8),
+                    Expanded(child: _FundMetric(value: '34', label: 'сбора')),
+                    SizedBox(width: AppSizes.p8),
+                    Expanded(child: _FundMetric(value: '31', label: 'отчёт')),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.p20),
+                Text('Контакты',
+                    style: AppTextStyles.h2.copyWith(fontSize: 20)),
+                const SizedBox(height: AppSizes.p8),
+                _FundPanel(
+                  children: [
+                    _EditableFundDetail(
+                      label: 'Email',
+                      value: _email,
+                      onEdit: () => _editValue(
+                        'Электронная почта',
+                        _email,
+                        (value) => _email = value,
+                      ),
+                    ),
+                    _EditableFundDetail(
+                      label: 'Телефон',
+                      value: _phone,
+                      onEdit: () => _editValue(
+                        'Телефон',
+                        _phone,
+                        (value) => _phone = value,
+                      ),
+                    ),
+                    _EditableFundDetail(
+                      label: 'Адрес',
+                      value: _address,
+                      showDivider: false,
+                      onEdit: () => _editValue(
+                        'Адрес',
+                        _address,
+                        (value) => _address = value,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.p20),
+                Text('Счёт для выплат',
+                    style: AppTextStyles.h2.copyWith(fontSize: 20)),
+                const SizedBox(height: AppSizes.p8),
+                const _BankAccountCard(
+                  title: 'Оптима Банк ···· 4821',
+                  subtitle: 'ОФ «Умут» · основной счёт',
+                  dark: true,
+                ),
+                const SizedBox(height: AppSizes.p20),
+                Text('Документы',
+                    style: AppTextStyles.h2.copyWith(fontSize: 20)),
+                const SizedBox(height: AppSizes.p8),
+                const _FundPanel(
+                  children: [
+                    _DocumentStatus(
+                        title: 'Договор с Ulush', status: 'Подписан'),
+                    _DocumentStatus(
+                      title: 'Свидетельство о регистрации',
+                      status: 'Проверено',
+                      showDivider: false,
+                    ),
+                  ],
+                ),
               ],
-            ),
-            const SizedBox(height: AppSizes.p20),
-            Text('Контакты', style: AppTextStyles.h2.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSizes.p8),
-            _FundPanel(
-              children: [
-                _EditableFundDetail(
-                  label: 'Email',
-                  value: _email,
-                  onEdit: () => _editValue(
-                    'Электронная почта',
-                    _email,
-                    (value) => _email = value,
-                  ),
-                ),
-                _EditableFundDetail(
-                  label: 'Телефон',
-                  value: _phone,
-                  onEdit: () => _editValue(
-                    'Телефон',
-                    _phone,
-                    (value) => _phone = value,
-                  ),
-                ),
-                _EditableFundDetail(
-                  label: 'Адрес',
-                  value: _address,
-                  showDivider: false,
-                  onEdit: () => _editValue(
-                    'Адрес',
-                    _address,
-                    (value) => _address = value,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p20),
-            Text('Счёт для выплат',
-                style: AppTextStyles.h2.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSizes.p8),
-            const _BankAccountCard(
-              title: 'Оптима Банк ···· 4821',
-              subtitle: 'ОФ «Умут» · основной счёт',
-              dark: true,
-            ),
-            const SizedBox(height: AppSizes.p20),
-            Text('Документы', style: AppTextStyles.h2.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSizes.p8),
-            const _FundPanel(
-              children: [
-                _DocumentStatus(title: 'Договор с Ulush', status: 'Подписан'),
-                _DocumentStatus(
-                  title: 'Свидетельство о регистрации',
-                  status: 'Проверено',
-                  showDivider: false,
-                ),
-              ],
-            ),
-          ],
-        ),
+            )),
       ),
     );
   }
@@ -216,31 +225,16 @@ class _FundCampaignsScreenState extends State<FundCampaignsScreen> {
       ),
     );
     if (title == null || !mounted) return;
-    setState(() {
-      _campaigns.insert(
-        0,
-        _CampaignData(
-          title: title,
-          image: AppImages.kitFood,
-          status: _CampaignStatus.draft,
-          details: 'Черновик · не опубликован',
-        ),
-      );
-    });
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('Сбор опубликован. Посмотреть его можно в кабинете фонда.'),
+    ));
   }
 
   Future<void> _uploadReport(_CampaignData campaign) async {
-    final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => FundraiserReportScreen(campaignTitle: campaign.title),
-      ),
-    );
-    if (submitted != true || !mounted) return;
-    setState(() {
-      campaign
-        ..status = _CampaignStatus.completed
-        ..details = 'Завершён · отчёт отправлен на проверку';
-    });
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text(
+          'Это демо-сбор. Отчёт можно отправить по реальному сбору в кабинете фонда.'),
+    ));
   }
 
   @override
@@ -282,58 +276,60 @@ class _FundCampaignsScreenState extends State<FundCampaignsScreen> {
         child: const Icon(Icons.add_rounded),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            const FundPageHeader(title: 'Мои сборы'),
-            const SizedBox(height: AppSizes.p12),
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final (label, count) in filters)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSizes.p8),
-                      child: _FilterChip(
-                        label: '$label · $count',
-                        selected: _filter == label,
-                        onTap: () => setState(() => _filter = label),
-                      ),
-                    ),
-                  for (final label in ['Завершён', 'Черновик'])
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSizes.p8),
-                      child: _FilterChip(
-                        label: label,
-                        selected: _filter == label,
-                        onTap: () => setState(() => _filter = label),
-                      ),
-                    ),
+        child: AdaptiveContainer(
+            maxWidth: 720,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p12,
+                AppSizes.p20,
+                AppSizes.p24,
+              ),
+              children: [
+                const FundPageHeader(title: 'Мои сборы'),
+                const SizedBox(height: AppSizes.p12),
+                SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final (label, count) in filters)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSizes.p8),
+                          child: _FilterChip(
+                            label: '$label · $count',
+                            selected: _filter == label,
+                            onTap: () => setState(() => _filter = label),
+                          ),
+                        ),
+                      for (final label in ['Завершён', 'Черновик'])
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSizes.p8),
+                          child: _FilterChip(
+                            label: label,
+                            selected: _filter == label,
+                            onTap: () => setState(() => _filter = label),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSizes.p12),
+                if (filtered.isEmpty)
+                  const _EmptyFundState(
+                    message: 'В этой категории пока нет сборов.',
+                  ),
+                for (final campaign in filtered) ...[
+                  _CampaignTile(
+                    campaign: campaign,
+                    onUpload: campaign.status == _CampaignStatus.reportDue
+                        ? () => _uploadReport(campaign)
+                        : null,
+                  ),
+                  const SizedBox(height: AppSizes.p10),
                 ],
-              ),
-            ),
-            const SizedBox(height: AppSizes.p12),
-            if (filtered.isEmpty)
-              const _EmptyFundState(
-                message: 'В этой категории пока нет сборов.',
-              ),
-            for (final campaign in filtered) ...[
-              _CampaignTile(
-                campaign: campaign,
-                onUpload: campaign.status == _CampaignStatus.reportDue
-                    ? () => _uploadReport(campaign)
-                    : null,
-              ),
-              const SizedBox(height: AppSizes.p10),
-            ],
-          ],
-        ),
+              ],
+            )),
       ),
     );
   }
@@ -347,17 +343,11 @@ class FundReportsScreen extends StatefulWidget {
 }
 
 class _FundReportsScreenState extends State<FundReportsScreen> {
-  bool _schoolReportSubmitted = false;
-
-  Future<void> _uploadReport(String title) async {
-    final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => FundraiserReportScreen(campaignTitle: title),
-      ),
-    );
-    if (submitted == true && mounted) {
-      setState(() => _schoolReportSubmitted = true);
-    }
+  void _uploadReport() {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content:
+          Text('Это пример. Отчёт можно отправить по реальному сбору выше.'),
+    ));
   }
 
   @override
@@ -365,62 +355,187 @@ class _FundReportsScreenState extends State<FundReportsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            const FundPageHeader(title: 'Отчёты'),
-            if (!_schoolReportSubmitted) ...[
-              const SizedBox(height: AppSizes.p12),
-              Text('ЖДУТ ОТЧЁТА', style: AppTextStyles.caption),
-              const SizedBox(height: AppSizes.p8),
-              _WaitingReportCard(
-                onUpload: () => _uploadReport(
-                  'Школьные принадлежности для 18 ребят',
+        child: AdaptiveContainer(
+            maxWidth: 720,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p12,
+                AppSizes.p20,
+                AppSizes.p24,
+              ),
+              children: [
+                const FundPageHeader(title: 'Отчёты'),
+                const SizedBox(height: AppSizes.p12),
+                const _RealFundReports(),
+                const SizedBox(height: AppSizes.p20),
+                const Text('ДЕМО: примеры ниже не относятся к вашему фонду.'),
+                const SizedBox(height: AppSizes.p12),
+                Text('ЖДУТ ОТЧЁТА', style: AppTextStyles.caption),
+                const SizedBox(height: AppSizes.p8),
+                _WaitingReportCard(onUpload: _uploadReport),
+                const SizedBox(height: AppSizes.p24),
+                Text('ОПУБЛИКОВАНЫ', style: AppTextStyles.caption),
+                const SizedBox(height: AppSizes.p8),
+                const _PublishedReportTile(
+                  image: AppImages.kitJoy,
+                  title: 'Тёплая зима для малышей',
+                  dateAndDuration: '12 окт · 1:48',
+                  donors: 'Пуш получили 67 доноров',
                 ),
-              ),
-            ],
-            const SizedBox(height: AppSizes.p24),
-            Text('ОПУБЛИКОВАНЫ', style: AppTextStyles.caption),
-            const SizedBox(height: AppSizes.p8),
-            const _PublishedReportTile(
-              image: AppImages.kitJoy,
-              title: 'Тёплая зима для малышей',
-              dateAndDuration: '12 окт · 1:48',
-              donors: 'Пуш получили 67 доноров',
-            ),
-            const SizedBox(height: AppSizes.p8),
-            const _PublishedReportTile(
-              image: AppImages.notifKids,
-              title: 'Продукты для д/д №2',
-              dateAndDuration: '28 сен · 2:14',
-              donors: 'Пуш получили 52 донора',
-            ),
-            const SizedBox(height: AppSizes.p8),
-            const _PublishedReportTile(
-              image: AppImages.kitFood,
-              title: 'Гигиена для приюта «Закат»',
-              dateAndDuration: '3 сен · 1:32',
-              donors: 'Пуш получили 29 доноров',
-            ),
-            if (_schoolReportSubmitted) ...[
-              const SizedBox(height: AppSizes.p8),
-              const _PublishedReportTile(
-                image: AppImages.kitSchool,
-                title: 'Школьные принадлежности для 18 ребят',
-                dateAndDuration: 'Только что отправлен',
-                donors: 'Отчёт на проверке',
-              ),
-            ],
-          ],
-        ),
+                const SizedBox(height: AppSizes.p8),
+                const _PublishedReportTile(
+                  image: AppImages.notifKids,
+                  title: 'Продукты для д/д №2',
+                  dateAndDuration: '28 сен · 2:14',
+                  donors: 'Пуш получили 52 донора',
+                ),
+                const SizedBox(height: AppSizes.p8),
+                const _PublishedReportTile(
+                  image: AppImages.kitFood,
+                  title: 'Гигиена для приюта «Закат»',
+                  dateAndDuration: '3 сен · 1:32',
+                  donors: 'Пуш получили 29 доноров',
+                ),
+              ],
+            )),
       ),
     );
   }
+}
+
+class _RealFundReports extends StatefulWidget {
+  const _RealFundReports();
+
+  @override
+  State<_RealFundReports> createState() => _RealFundReportsState();
+}
+
+class _RealFundReportsState extends State<_RealFundReports> {
+  Stream<AppSession?>? _session;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _session ??= context.read<AuthService>().watchSession();
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<AppSession?>(
+        stream: _session,
+        builder: (context, session) {
+          if (session.hasError) {
+            return const Text('Не удалось проверить доступ фонда.');
+          }
+          if (session.connectionState == ConnectionState.waiting) {
+            return const CircularProgressIndicator();
+          }
+          final id = session.data?.foundationId;
+          if (id == null) return const Text('Доступ фонда не подтверждён.');
+          return _RealFundReportList(key: ValueKey(id), foundationId: id);
+        },
+      );
+}
+
+class _RealFundReportList extends StatefulWidget {
+  const _RealFundReportList({super.key, required this.foundationId});
+  final String foundationId;
+
+  @override
+  State<_RealFundReportList> createState() => _RealFundReportListState();
+}
+
+class _RealFundReportListState extends State<_RealFundReportList> {
+  Stream<List<Fundraiser>>? _campaigns;
+  Stream<List<FundReport>>? _reports;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final service = context.read<FundraiserService>();
+    _campaigns ??= service.watchFoundation(widget.foundationId);
+    _reports ??= service.watchReports(widget.foundationId);
+  }
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<Fundraiser>>(
+        stream: _campaigns,
+        builder: (context, campaigns) => StreamBuilder<List<FundReport>>(
+          stream: _reports,
+          builder: (context, reports) {
+            if (campaigns.hasError || reports.hasError) {
+              return const Text('Не удалось загрузить сборы и отчёты.');
+            }
+            if (!campaigns.hasData || !reports.hasData) {
+              return const CircularProgressIndicator();
+            }
+            if (campaigns.data!.isEmpty) {
+              return const Text(
+                  'Создайте реальный сбор, чтобы отправить отчёт.');
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('РЕАЛЬНЫЕ СБОРЫ', style: AppTextStyles.caption),
+                for (final campaign in campaigns.data!)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(campaign.title),
+                    subtitle: Text(
+                        'Отчётов: ${reports.data!.where((r) => r.campaignId == campaign.id).length}'),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final sent = await Navigator.of(context)
+                            .push<bool>(MaterialPageRoute(
+                          builder: (_) => FundraiserReportScreen(
+                              campaignTitle: campaign.title,
+                              campaignId: campaign.id,
+                              fundraiser: campaign),
+                        ));
+                        if (sent == true && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('Отчёт отправлен на проверку')));
+                        }
+                      },
+                      child: const Text('Отчёт'),
+                    ),
+                  ),
+                for (final report in reports.data!)
+                  ExpansionTile(
+                    title: Text(campaigns.data!
+                            .where((c) => c.id == report.campaignId)
+                            .firstOrNull
+                            ?.title ??
+                        'Сбор'),
+                    subtitle: Text(switch (report.status) {
+                      'approved' => 'Одобрен',
+                      'rejected' => 'Отклонён',
+                      _ => 'На проверке',
+                    }),
+                    children: [
+                      if (campaigns.data!
+                              .where((c) => c.id == report.campaignId)
+                              .firstOrNull
+                          case final fundraiser?)
+                        Padding(
+                          padding: const EdgeInsets.all(AppSizes.p12),
+                          child:
+                              FundraiserReportSummary(fundraiser: fundraiser),
+                        ),
+                      ListTile(
+                          title: Text('Потрачено: ${report.spentAmount} сом')),
+                      ListTile(title: Text('Видео: ${report.videoUrl}')),
+                      if (report.comment.isNotEmpty)
+                        ListTile(title: Text(report.comment)),
+                    ],
+                  ),
+              ],
+            );
+          },
+        ),
+      );
 }
 
 class FundPayoutsScreen extends StatefulWidget {
@@ -470,89 +585,91 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            const FundPageHeader(title: 'Выплаты'),
-            const SizedBox(height: AppSizes.p12),
-            Container(
-              padding: const EdgeInsets.all(AppSizes.p20),
-              decoration: BoxDecoration(
-                color: AppColors.kit,
-                borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        child: AdaptiveContainer(
+            maxWidth: 720,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p12,
+                AppSizes.p20,
+                AppSizes.p24,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Доступно к выплате', style: AppTextStyles.bodySoft),
-                  const SizedBox(height: AppSizes.p4),
-                  Text(
-                    '38 400 сом',
-                    style: AppTextStyles.h1.copyWith(fontSize: 34),
-                  ),
-                  Text(
-                    'Выплата приходит на счёт после проверки отчёта',
-                    style: AppTextStyles.bodySoft,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSizes.p10),
-            const Row(
               children: [
-                Expanded(
-                  child: _FundMetric(value: '15 000', label: 'ждёт отчёта'),
+                const FundPageHeader(title: 'Выплаты'),
+                const SizedBox(height: AppSizes.p12),
+                Container(
+                  padding: const EdgeInsets.all(AppSizes.p20),
+                  decoration: BoxDecoration(
+                    color: AppColors.kit,
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Доступно к выплате', style: AppTextStyles.bodySoft),
+                      const SizedBox(height: AppSizes.p4),
+                      Text(
+                        '38 400 сом',
+                        style: AppTextStyles.h1.copyWith(fontSize: 34),
+                      ),
+                      Text(
+                        'Выплата приходит на счёт после проверки отчёта',
+                        style: AppTextStyles.bodySoft,
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(width: AppSizes.p10),
-                Expanded(
-                  child:
-                      _FundMetric(value: '142 000', label: 'выплачено всего'),
+                const SizedBox(height: AppSizes.p10),
+                const Row(
+                  children: [
+                    Expanded(
+                      child: _FundMetric(value: '15 000', label: 'ждёт отчёта'),
+                    ),
+                    SizedBox(width: AppSizes.p10),
+                    Expanded(
+                      child: _FundMetric(
+                          value: '142 000', label: 'выплачено всего'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSizes.p10),
+                _BankAccountCard(
+                  title: _bankAccount,
+                  subtitle: 'Счёт для выплат',
+                  onTap: _editBankAccount,
+                  showEdit: true,
+                ),
+                const SizedBox(height: AppSizes.p24),
+                Text('История', style: AppTextStyles.h2.copyWith(fontSize: 20)),
+                const SizedBox(height: AppSizes.p8),
+                const _PayoutHistoryTile(
+                  title: 'Школьные принадлежности',
+                  status: 'Ждёт отчёта',
+                  amount: '15 000',
+                ),
+                const SizedBox(height: AppSizes.p8),
+                const _PayoutHistoryTile(
+                  title: 'Тёплая зима для малышей',
+                  status: 'Выплачено · 15 окт',
+                  amount: '24 100',
+                  paid: true,
+                ),
+                const SizedBox(height: AppSizes.p8),
+                const _PayoutHistoryTile(
+                  title: 'Продукты для д/д №2',
+                  status: 'Выплачено · 30 сен',
+                  amount: '20 000',
+                  paid: true,
+                ),
+                const SizedBox(height: AppSizes.p8),
+                const _PayoutHistoryTile(
+                  title: 'Гигиена для приюта «Закат»',
+                  status: 'Выплачено · 5 сен',
+                  amount: '12 000',
+                  paid: true,
                 ),
               ],
-            ),
-            const SizedBox(height: AppSizes.p10),
-            _BankAccountCard(
-              title: _bankAccount,
-              subtitle: 'Счёт для выплат',
-              onTap: _editBankAccount,
-              showEdit: true,
-            ),
-            const SizedBox(height: AppSizes.p24),
-            Text('История', style: AppTextStyles.h2.copyWith(fontSize: 20)),
-            const SizedBox(height: AppSizes.p8),
-            const _PayoutHistoryTile(
-              title: 'Школьные принадлежности',
-              status: 'Ждёт отчёта',
-              amount: '15 000',
-            ),
-            const SizedBox(height: AppSizes.p8),
-            const _PayoutHistoryTile(
-              title: 'Тёплая зима для малышей',
-              status: 'Выплачено · 15 окт',
-              amount: '24 100',
-              paid: true,
-            ),
-            const SizedBox(height: AppSizes.p8),
-            const _PayoutHistoryTile(
-              title: 'Продукты для д/д №2',
-              status: 'Выплачено · 30 сен',
-              amount: '20 000',
-              paid: true,
-            ),
-            const SizedBox(height: AppSizes.p8),
-            const _PayoutHistoryTile(
-              title: 'Гигиена для приюта «Закат»',
-              status: 'Выплачено · 5 сен',
-              amount: '12 000',
-              paid: true,
-            ),
-          ],
-        ),
+            )),
       ),
     );
   }
@@ -576,120 +693,123 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            const FundPageHeader(title: 'Настройки фонда'),
-            const SizedBox(height: AppSizes.p20),
-            Text('УВЕДОМЛЕНИЯ', style: AppTextStyles.caption),
-            const SizedBox(height: AppSizes.p8),
-            _FundSettingsGroup(
+        child: AdaptiveContainer(
+            maxWidth: 720,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p12,
+                AppSizes.p20,
+                AppSizes.p24,
+              ),
               children: [
-                _FundSettingsSwitch(
-                  title: 'Новые пожертвования',
-                  subtitle: 'Уведомлять о каждом пожертвовании',
-                  value: _newDonationNotifications,
-                  onChanged: (value) =>
-                      setState(() => _newDonationNotifications = value),
+                const FundPageHeader(title: 'Настройки фонда'),
+                const SizedBox(height: AppSizes.p20),
+                Text('УВЕДОМЛЕНИЯ', style: AppTextStyles.caption),
+                const SizedBox(height: AppSizes.p8),
+                _FundSettingsGroup(
+                  children: [
+                    _FundSettingsSwitch(
+                      title: 'Новые пожертвования',
+                      subtitle: 'Уведомлять о каждом пожертвовании',
+                      value: _newDonationNotifications,
+                      onChanged: (value) =>
+                          setState(() => _newDonationNotifications = value),
+                    ),
+                    _FundSettingsSwitch(
+                      title: 'Напоминания об отчётах',
+                      subtitle: 'Когда по сбору нужно загрузить отчёт',
+                      value: _reportReminders,
+                      onChanged: (value) =>
+                          setState(() => _reportReminders = value),
+                    ),
+                    _FundSettingsSwitch(
+                      title: 'Новости Ulush',
+                      value: _productUpdates,
+                      onChanged: (value) =>
+                          setState(() => _productUpdates = value),
+                    ),
+                  ],
                 ),
-                _FundSettingsSwitch(
-                  title: 'Напоминания об отчётах',
-                  subtitle: 'Когда по сбору нужно загрузить отчёт',
-                  value: _reportReminders,
-                  onChanged: (value) =>
-                      setState(() => _reportReminders = value),
+                const SizedBox(height: AppSizes.p20),
+                Text('АККАУНТ', style: AppTextStyles.caption),
+                const SizedBox(height: AppSizes.p8),
+                _FundSettingsGroup(
+                  children: [
+                    _FundSettingsAction(
+                      title: 'Язык приложения',
+                      trailing: _language,
+                      onTap: _selectLanguage,
+                    ),
+                    _FundSettingsAction(
+                      title: 'Документы фонда',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FundProfileScreen(),
+                        ),
+                      ),
+                    ),
+                    _FundSettingsAction(
+                      title: 'Безопасность и пароль',
+                      onTap: () => _showInfo(
+                        'Безопасность и пароль',
+                        'Чтобы изменить пароль, обратитесь в службу поддержки Ulush.',
+                      ),
+                    ),
+                    _FundSettingsAction(
+                      title: 'Конфиденциальность',
+                      onTap: () => _showInfo(
+                        'Конфиденциальность',
+                        'Данные фонда используются для работы кабинета и выплат.',
+                      ),
+                      showDivider: false,
+                    ),
+                  ],
                 ),
-                _FundSettingsSwitch(
-                  title: 'Новости Ulush',
-                  value: _productUpdates,
-                  onChanged: (value) => setState(() => _productUpdates = value),
+                const SizedBox(height: AppSizes.p20),
+                Text('ПОДДЕРЖКА', style: AppTextStyles.caption),
+                const SizedBox(height: AppSizes.p8),
+                _FundSettingsGroup(
+                  children: [
+                    _FundSettingsAction(
+                      title: 'Связаться с Ulush',
+                      onTap: () => _showInfo(
+                        'Поддержка фонда',
+                        'Напишите нам: support@ulush.kg',
+                      ),
+                    ),
+                    _FundSettingsAction(
+                      title: 'О приложении',
+                      trailing: 'Ulush · 1.0.0',
+                      onTap: () => _showInfo(
+                        'Ulush',
+                        'Платформа помощи и благотворительных сборов.',
+                      ),
+                      showDivider: false,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p20),
-            Text('АККАУНТ', style: AppTextStyles.caption),
-            const SizedBox(height: AppSizes.p8),
-            _FundSettingsGroup(
-              children: [
-                _FundSettingsAction(
-                  title: 'Язык приложения',
-                  trailing: _language,
-                  onTap: _selectLanguage,
-                ),
-                _FundSettingsAction(
-                  title: 'Документы фонда',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const FundProfileScreen(),
+                const SizedBox(height: AppSizes.p24),
+                OutlinedButton.icon(
+                  onPressed: _confirmSignOut,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFB42318),
+                    side: const BorderSide(color: Color(0xFFE9B7B3)),
+                    minimumSize: const Size.fromHeight(54),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                    ),
+                  ),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(
+                    'Выйти из кабинета',
+                    style: AppTextStyles.button.copyWith(
+                      color: const Color(0xFFB42318),
                     ),
                   ),
                 ),
-                _FundSettingsAction(
-                  title: 'Безопасность и пароль',
-                  onTap: () => _showInfo(
-                    'Безопасность и пароль',
-                    'Чтобы изменить пароль, обратитесь в службу поддержки Ulush.',
-                  ),
-                ),
-                _FundSettingsAction(
-                  title: 'Конфиденциальность',
-                  onTap: () => _showInfo(
-                    'Конфиденциальность',
-                    'Данные фонда используются для работы кабинета и выплат.',
-                  ),
-                  showDivider: false,
-                ),
               ],
-            ),
-            const SizedBox(height: AppSizes.p20),
-            Text('ПОДДЕРЖКА', style: AppTextStyles.caption),
-            const SizedBox(height: AppSizes.p8),
-            _FundSettingsGroup(
-              children: [
-                _FundSettingsAction(
-                  title: 'Связаться с Ulush',
-                  onTap: () => _showInfo(
-                    'Поддержка фонда',
-                    'Напишите нам: support@ulush.kg',
-                  ),
-                ),
-                _FundSettingsAction(
-                  title: 'О приложении',
-                  trailing: 'Ulush · 1.0.0',
-                  onTap: () => _showInfo(
-                    'Ulush',
-                    'Платформа помощи и благотворительных сборов.',
-                  ),
-                  showDivider: false,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p24),
-            OutlinedButton.icon(
-              onPressed: _confirmSignOut,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFB42318),
-                side: const BorderSide(color: Color(0xFFE9B7B3)),
-                minimumSize: const Size.fromHeight(54),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                ),
-              ),
-              icon: const Icon(Icons.logout_rounded),
-              label: Text(
-                'Выйти из кабинета',
-                style: AppTextStyles.button.copyWith(
-                  color: const Color(0xFFB42318),
-                ),
-              ),
-            ),
-          ],
-        ),
+            )),
       ),
     );
   }

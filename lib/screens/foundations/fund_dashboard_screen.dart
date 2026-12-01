@@ -78,20 +78,10 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
   }
 
   Future<void> _openReport(_FundCampaign campaign) async {
-    final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => FundraiserReportScreen(campaignTitle: campaign.title),
-      ),
-    );
-    if (submitted != true || !mounted) return;
-    setState(() {
-      campaign
-        ..needsReport = false
-        ..isReported = true
-        ..details = 'Отчёт отправлен · выплата на проверке';
-    });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Демо: отчёт не был отправлен')),
+      const SnackBar(
+          content: Text(
+              'Это демо-сбор. Отчёт можно отправить по реальному сбору вверху страницы.')),
     );
   }
 
@@ -101,6 +91,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
         builder: (_) => FundraiserReportScreen(
           campaignTitle: fundraiser.title,
           campaignId: fundraiser.id,
+          fundraiser: fundraiser,
         ),
       ),
     );
@@ -132,17 +123,21 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
       stream: _session,
       builder: (context, sessionSnapshot) {
         if (sessionSnapshot.hasError) {
-          return const Scaffold(body: Center(child: Text('Не удалось проверить доступ фонда.')));
+          return const Scaffold(
+              body: Center(child: Text('Не удалось проверить доступ фонда.')));
         }
         if (!sessionSnapshot.hasData) {
           if (sessionSnapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+            return const Scaffold(
+                body: Center(child: CircularProgressIndicator()));
           }
-          return const Scaffold(body: Center(child: Text('Доступ фонда не подтверждён.')));
+          return const Scaffold(
+              body: Center(child: Text('Доступ фонда не подтверждён.')));
         }
         final foundationId = sessionSnapshot.data!.foundationId;
         if (foundationId == null) {
-          return const Scaffold(body: Center(child: Text('Доступ фонда не подтверждён.')));
+          return const Scaffold(
+              body: Center(child: Text('Доступ фонда не подтверждён.')));
         }
         return _FoundationDashboardContent(
           key: ValueKey(foundationId),
@@ -165,33 +160,27 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: AdaptiveContainer.bottomBar(
-          maxWidth: 960.0,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.p20,
-              AppSizes.p8,
-              AppSizes.p20,
-              AppSizes.p12,
-            ),
-            child: SizedBox(
-              height: 56,
-              child: FilledButton.icon(
-                onPressed: _createCampaign,
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.ink,
-                  foregroundColor: AppColors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                  ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: SizedBox(
+            height: 56,
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _createCampaign,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.ink,
+                foregroundColor: AppColors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                 ),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(
-                  'Новый сбор',
-                  style: AppTextStyles.button.copyWith(fontSize: 16),
-                ),
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(
+                'Новый сбор',
+                style: AppTextStyles.button.copyWith(fontSize: 16),
               ),
             ),
           ),
@@ -201,252 +190,258 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
         child: AdaptiveContainer(
           maxWidth: 960.0,
           child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p10,
-            AppSizes.p20,
-            AppSizes.p20,
-          ),
-          children: [
-            Text('Реальные сборы фонда', style: AppTextStyles.h2),
-            const SizedBox(height: AppSizes.p8),
-            if (snapshot.hasError)
-              const Text('Не удалось загрузить сборы фонда. Проверьте соединение.')
-            else if (!snapshot.hasData)
-              const Center(child: CircularProgressIndicator())
-            else if (snapshot.data!.isEmpty)
-              const Text('Вы ещё не создали сборы.')
-            else
-              for (final fundraiser in snapshot.data!) ...[
-                _CampaignCard(
-                  campaign: _FundCampaign(
-                    title: fundraiser.title,
-                    amount: '0 / ${fundraiser.targetAmount} сом',
-                    details: 'Опубликован · оплата пока недоступна',
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.p20,
+              AppSizes.p10,
+              AppSizes.p20,
+              100,
+            ),
+            children: [
+              AppBackButton(onPressed: _openFoundationHome),
+              const SizedBox(height: AppSizes.p12),
+              Text('Реальные сборы фонда', style: AppTextStyles.h2),
+              const SizedBox(height: AppSizes.p8),
+              if (snapshot.hasError)
+                const Text(
+                    'Не удалось загрузить сборы фонда. Проверьте соединение.')
+              else if (!snapshot.hasData)
+                const Center(child: CircularProgressIndicator())
+              else if (snapshot.data!.isEmpty)
+                const Text('Вы ещё не создали сборы.')
+              else
+                for (final fundraiser in snapshot.data!) ...[
+                  _CampaignCard(
+                    campaign: _FundCampaign(
+                      title: fundraiser.title,
+                      amount:
+                          '${fundraiser.collectedAmount} / ${fundraiser.targetAmount} сом',
+                      details: 'Опубликован · оплата пока недоступна',
+                      progress: fundraiser.progressRatio,
+                    ),
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) =>
+                          FundraiserDetailScreen(fundraiser: fundraiser),
+                    )),
+                    onReport: () => _openRealReport(fundraiser),
                   ),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => FundraiserDetailScreen(fundraiser: fundraiser),
-                  )),
-                  onReport: () => _openRealReport(fundraiser),
-                ),
-                const SizedBox(height: AppSizes.p8),
-              ],
-            const SizedBox(height: AppSizes.p16),
-            Text('Отчёты фонда', style: AppTextStyles.h2),
-            if (reportSnapshot.hasError)
-              const Text('Не удалось загрузить отчёты. Проверьте соединение.')
-            else if (!reportSnapshot.hasData)
-              const Center(child: CircularProgressIndicator())
-            else if (reportSnapshot.data!.isEmpty)
-              const Text('Отчётов пока нет.')
-            else
-              for (final report in reportSnapshot.data!)
-                ListTile(
-                  title: Text(
-                    snapshot.data?.where((item) => item.id == report.campaignId)
-                            .firstOrNull?.title ??
-                        'Сбор ${report.campaignId}',
+                  const SizedBox(height: AppSizes.p8),
+                ],
+              const SizedBox(height: AppSizes.p16),
+              Text('Отчёты фонда', style: AppTextStyles.h2),
+              if (reportSnapshot.hasError)
+                const Text('Не удалось загрузить отчёты. Проверьте соединение.')
+              else if (!reportSnapshot.hasData)
+                const Center(child: CircularProgressIndicator())
+              else if (reportSnapshot.data!.isEmpty)
+                const Text('Отчётов пока нет.')
+              else
+                for (final report in reportSnapshot.data!)
+                  ListTile(
+                    title: Text(
+                      snapshot.data
+                              ?.where((item) => item.id == report.campaignId)
+                              .firstOrNull
+                              ?.title ??
+                          'Сбор ${report.campaignId}',
+                    ),
+                    subtitle: Text(switch (report.status) {
+                      'approved' => 'Одобрен',
+                      'rejected' => 'Отклонён',
+                      _ => 'На проверке',
+                    }),
                   ),
-                  subtitle: Text(switch (report.status) {
-                    'approved' => 'Одобрен',
-                    'rejected' => 'Отклонён',
-                    _ => 'На проверке',
-                  }),
-                ),
-            const SizedBox(height: AppSizes.p16),
-            const Text('ДЕМО: данные ниже показаны для примера и не относятся к вашему фонду.'),
-            const SizedBox(height: AppSizes.p12),
-            Row(
-              children: [
-                AppBackButton(
-                  onPressed: _openFoundationHome,
-                ),
-                const SizedBox(width: AppSizes.p12),
-                const CircleAvatar(
-                  radius: 22,
-                  backgroundColor: AppColors.green,
-                  child: Text(
-                    'У',
-                    style: TextStyle(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(height: AppSizes.p16),
+              const Text(
+                  'ДЕМО: данные ниже показаны для примера и не относятся к вашему фонду.'),
+              const SizedBox(height: AppSizes.p12),
+              Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.green,
+                    child: Text(
+                      'У',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSizes.p10),
-                Expanded(
+                  const SizedBox(width: AppSizes.p10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Фонд «Умут»', style: AppTextStyles.h2),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.verified_rounded,
+                              color: AppColors.green,
+                              size: 14,
+                            ),
+                            const SizedBox(width: AppSizes.p4),
+                            Text(
+                              'Проверенный фонд',
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Настройки фонда',
+                    onPressed: () => _openFundPage(const FundSettingsScreen()),
+                    icon: const Icon(Icons.settings_outlined),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.card,
+                      fixedSize: const Size(44, 44),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.p16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _FundStatCard(
+                      value: '38 400',
+                      label: 'к выплате · Выплаты ›',
+                      highlighted: true,
+                      onTap: () => _openFundPage(const FundPayoutsScreen()),
+                    ),
+                  ),
+                  const SizedBox(width: AppSizes.p10),
+                  Expanded(
+                    child: _FundStatCard(
+                      value:
+                          '${_campaigns.where((item) => item.progress > 0).length}',
+                      label: 'активных · Сборы ›',
+                      onTap: () => _openFundPage(const FundCampaignsScreen()),
+                    ),
+                  ),
+                ],
+              ),
+              if (_unreportedCount > 0) ...[
+                const SizedBox(height: AppSizes.p14),
+                Container(
+                  padding: const EdgeInsets.all(AppSizes.p14),
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    border: Border.all(color: AppColors.ink, width: 1.5),
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Фонд «Умут»', style: AppTextStyles.h2),
                       Row(
                         children: [
                           const Icon(
-                            Icons.verified_rounded,
-                            color: AppColors.green,
-                            size: 14,
+                            Icons.circle,
+                            color: Color(0xFFE32636),
+                            size: 10,
                           ),
-                          const SizedBox(width: AppSizes.p4),
+                          const SizedBox(width: AppSizes.p8),
                           Text(
-                            'Проверенный фонд',
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.green,
+                            'НУЖЕН ОТЧЁТ',
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.ink,
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: AppSizes.p10),
+                      Text(
+                        '${firstReport.title} закрыт: 15 000 сом, доноры ждут видео',
+                        style: AppTextStyles.h3,
+                      ),
+                      const SizedBox(height: AppSizes.p10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () => _openReport(firstReport),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.green,
+                            foregroundColor: AppColors.white,
+                          ),
+                          child: const Text('Загрузить отчёт'),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Настройки фонда',
-                  onPressed: () => _openFundPage(const FundSettingsScreen()),
-                  icon: const Icon(Icons.settings_outlined),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.card,
-                    fixedSize: const Size(44, 44),
-                  ),
-                ),
               ],
-            ),
-            const SizedBox(height: AppSizes.p16),
-            Row(
-              children: [
-                Expanded(
-                  child: _FundStatCard(
-                    value: '38 400',
-                    label: 'к выплате · Выплаты ›',
-                    highlighted: true,
-                    onTap: () => _openFundPage(const FundPayoutsScreen()),
+              const SizedBox(height: AppSizes.p20),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Мои сборы',
+                      style: AppTextStyles.h2.copyWith(fontSize: 20),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSizes.p10),
-                Expanded(
-                  child: _FundStatCard(
-                    value:
-                        '${_campaigns.where((item) => item.progress > 0).length}',
-                    label: 'активных · Сборы ›',
-                    onTap: () => _openFundPage(const FundCampaignsScreen()),
+                  TextButton(
+                    onPressed: () => _openFundPage(const FundCampaignsScreen()),
+                    child: const Text('Демо-сборы ›'),
                   ),
+                ],
+              ),
+              const SizedBox(height: AppSizes.p10),
+              for (final campaign in _campaigns) ...[
+                _CampaignCard(
+                  campaign: campaign,
+                  onTap:
+                      campaign.needsReport ? () => _openReport(campaign) : null,
                 ),
+                const SizedBox(height: AppSizes.p8),
               ],
-            ),
-            if (_unreportedCount > 0) ...[
-              const SizedBox(height: AppSizes.p14),
-              Container(
-                padding: const EdgeInsets.all(AppSizes.p14),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  border: Border.all(color: AppColors.ink, width: 1.5),
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.circle,
-                          color: Color(0xFFE32636),
-                          size: 10,
-                        ),
-                        const SizedBox(width: AppSizes.p8),
-                        Text(
-                          'НУЖЕН ОТЧЁТ',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSizes.p10),
-                    Text(
-                      '${firstReport.title} закрыт: 15 000 сом, доноры ждут видео',
-                      style: AppTextStyles.h3,
-                    ),
-                    const SizedBox(height: AppSizes.p10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => _openReport(firstReport),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.green,
-                          foregroundColor: AppColors.white,
-                        ),
-                        child: const Text('Загрузить отчёт'),
+              const SizedBox(height: AppSizes.p10),
+              InkWell(
+                onTap: () => _openFundPage(const FundPayoutsScreen()),
+                borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                child: Container(
+                  padding: const EdgeInsets.all(AppSizes.p14),
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_outlined,
+                        color: AppColors.ink,
                       ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSizes.p20),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Мои сборы',
-                    style: AppTextStyles.h2.copyWith(fontSize: 20),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => _openFundPage(const FundCampaignsScreen()),
-                  child: const Text('Демо-сборы ›'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p10),
-            for (final campaign in _campaigns) ...[
-              _CampaignCard(
-                campaign: campaign,
-                onTap:
-                    campaign.needsReport ? () => _openReport(campaign) : null,
-              ),
-              const SizedBox(height: AppSizes.p8),
-            ],
-            const SizedBox(height: AppSizes.p10),
-            InkWell(
-              onTap: () => _openFundPage(const FundPayoutsScreen()),
-              borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-              child: Container(
-                padding: const EdgeInsets.all(AppSizes.p14),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.account_balance_outlined,
-                      color: AppColors.ink,
-                    ),
-                    const SizedBox(width: AppSizes.p10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Счёт для выплат', style: AppTextStyles.h3),
-                          Text(
-                            'Фонд «Умут» ····4821',
-                            style: AppTextStyles.bodySmall.copyWith(
-                              color: AppColors.green,
+                      const SizedBox(width: AppSizes.p10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Счёт для выплат', style: AppTextStyles.h3),
+                            Text(
+                              'Фонд «Умут» ····4821',
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.green,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Text('38 400 сом', style: AppTextStyles.body),
-                  ],
+                      Text('38 400 сом', style: AppTextStyles.body),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
 
 class _FoundationDashboardContent extends StatefulWidget {
@@ -464,18 +459,22 @@ class _FoundationDashboardContent extends StatefulWidget {
   ) builder;
 
   @override
-  State<_FoundationDashboardContent> createState() => _FoundationDashboardContentState();
+  State<_FoundationDashboardContent> createState() =>
+      _FoundationDashboardContentState();
 }
 
-class _FoundationDashboardContentState extends State<_FoundationDashboardContent> {
+class _FoundationDashboardContentState
+    extends State<_FoundationDashboardContent> {
   Stream<List<Fundraiser>>? _fundraisers;
   Stream<List<FundReport>>? _reports;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _fundraisers ??= context.read<FundraiserService>().watchFoundation(widget.foundationId);
-    _reports ??= context.read<FundraiserService>().watchReports(widget.foundationId);
+    _fundraisers ??=
+        context.read<FundraiserService>().watchFoundation(widget.foundationId);
+    _reports ??=
+        context.read<FundraiserService>().watchReports(widget.foundationId);
   }
 
   @override
@@ -483,7 +482,8 @@ class _FoundationDashboardContentState extends State<_FoundationDashboardContent
         stream: _fundraisers,
         builder: (context, fundraisers) => StreamBuilder<List<FundReport>>(
           stream: _reports,
-          builder: (context, reports) => widget.builder(context, fundraisers, reports),
+          builder: (context, reports) =>
+              widget.builder(context, fundraisers, reports),
         ),
       );
 }
