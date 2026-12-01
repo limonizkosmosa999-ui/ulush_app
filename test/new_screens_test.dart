@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ulush/core/services/auth_service.dart';
+import 'package:ulush/core/services/fundraiser_service.dart';
 import 'package:ulush/screens/fundraisers/fundraiser_detail_screen.dart';
 import 'package:ulush/screens/fundraisers/payment_screen.dart';
 import 'package:ulush/screens/foundations/foundations_screen.dart';
@@ -10,8 +12,39 @@ import 'package:ulush/screens/auth/auth_screen.dart';
 import 'package:ulush/screens/profile/video_report_detail_screen.dart';
 import 'package:ulush/screens/profile/video_reports_screen.dart';
 import 'auth_test_helpers.dart';
+import 'fake_fundraiser_service.dart';
 
 void main() {
+  testWidgets('real foundations and campaigns remain available beside demos',
+      (tester) async {
+    final service = FakeFundraiserService();
+    service.foundations
+        .add(const PublicFoundation(id: 'real', name: 'Реальный фонд'));
+    await service.publish(
+        const AppSession(
+            uid: 'fund',
+            email: 'f@example.com',
+            name: 'F',
+            foundationId: 'real'),
+        const FundraiserDraft(
+            title: 'Реальный сбор',
+            beneficiary: 'Получатели',
+            target: 1000,
+            deadline: 'Без срока',
+            categoryId: 'food',
+            budget: []));
+    await launchAuthenticatedApp(tester, fundraiserService: service);
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Фонды'));
+    await tester.pumpAndSettle();
+    expect(find.text('Реальный фонд'), findsOneWidget);
+    expect(find.text('Фонд «Умут»'), findsOneWidget);
+    await tester.tap(find.text('Реальный фонд'));
+    await tester.pumpAndSettle();
+    expect(find.text('Реальный сбор'), findsOneWidget);
+  });
+
   testWidgets('profile menu opens donations and their video reports',
       (tester) async {
     await launchAuthenticatedApp(tester);
@@ -221,7 +254,7 @@ void main() {
     expect(find.byType(AuthScreen), findsOneWidget);
   });
 
-  testWidgets('profile supports phone and payment card selection',
+  testWidgets('profile supports phone without payment card selection',
       (tester) async {
     await launchAuthenticatedApp(tester);
 
@@ -236,15 +269,8 @@ void main() {
     expect(find.text('Личные данные'), findsOneWidget);
     expect(find.text('Телефон'), findsOneWidget);
     expect(find.text('Не указан'), findsOneWidget);
-    await tester.ensureVisible(find.text('Банковская карта'));
-    expect(find.text('Банковская карта'), findsOneWidget);
-    expect(find.text('Visa ···· 4242'), findsOneWidget);
-
-    await tester.tap(find.text('Visa ···· 4242'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Mastercard ···· 1088'));
-    await tester.pumpAndSettle();
-    expect(find.text('Mastercard ···· 1088'), findsOneWidget);
+    expect(find.text('Банковская карта'), findsNothing);
+    expect(find.text('Visa ···· 4242'), findsNothing);
 
     await tester.tap(find.text('Изменить').last);
     await tester.pumpAndSettle();

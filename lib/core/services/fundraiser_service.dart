@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -57,13 +58,45 @@ class FundReport {
   final List<UploadFile> documents;
 }
 
+class FundAnnouncement {
+  const FundAnnouncement({
+    required this.id,
+    required this.foundationName,
+    required this.message,
+    required this.createdAt,
+    required this.status,
+    this.campaignId,
+    this.isRead = false,
+  });
+  final String id;
+  final String foundationName;
+  final String message;
+  final DateTime createdAt;
+  final String status;
+  final String? campaignId;
+  final bool isRead;
+}
+
+class PublicFoundation {
+  const PublicFoundation({required this.id, required this.name});
+  final String id;
+  final String name;
+}
+
 abstract interface class FundraiserService {
   Stream<List<Fundraiser>> watchAll();
+  Stream<List<PublicFoundation>> watchFoundations();
   Stream<List<Fundraiser>> watchFoundation(String foundationId);
   Stream<Fundraiser?> watchFundraiser(String id);
   Stream<List<FundReport>> watchReports(String foundationId);
   Future<Fundraiser> updateCollectedAmount(
       AppSession session, String fundraiserId, int amount);
+  Stream<List<FundAnnouncement>> watchAnnouncements(String userId);
+  Stream<List<FundAnnouncement>> watchFoundationAnnouncements(
+      String foundationId);
+  Future<void> createAnnouncement(
+      AppSession session, String message, String? campaignId);
+  Future<void> markAnnouncementsRead(String userId, List<String> ids);
   Future<void> publish(AppSession session, FundraiserDraft draft);
   Future<void> submitReport(AppSession session, FundReport report);
 }
@@ -73,6 +106,111 @@ class SupabaseFundraiserService implements FundraiserService {
 
   final SupabaseClient _client;
   static const _uuid = Uuid();
+
+  @override
+  Stream<List<PublicFoundation>> watchFoundations() => _client
+      .from('foundations')
+      .stream(primaryKey: ['id'])
+      .eq('status', 'approved')
+      .map((rows) => rows
+          .map((row) => PublicFoundation(
+              id: row['id'] as String, name: row['name'] as String))
+          .toList());
+
+  FundAnnouncement _parseAnnouncement(Map<String, dynamic> row,
+          {bool isRead = false}) =>
+      FundAnnouncement(
+        id: row['id'] as String,
+        foundationName: row['foundation_name'] as String,
+        message: row['message'] as String,
+        createdAt: DateTime.parse(row['created_at'] as String),
+        status: row['status'] as String,
+        campaignId: row['campaign_id'] as String?,
+        isRead: isRead,
+      );
+
+  @override
+  Stream<List<FundAnnouncement>> watchFoundationAnnouncements(
+          String foundationId) =>
+      _client
+          .from('foundation_announcements')
+          .stream(primaryKey: ['id'])
+          .eq('foundation_id', foundationId)
+          .order('created_at', ascending: false)
+          .map((rows) => rows.map((row) => _parseAnnouncement(row)).toList());
+
+  @override
+  Stream<List<FundAnnouncement>> watchAnnouncements(String userId) =>
+      Stream.multi((controller) {
+        List<Map<String, dynamic>>? announcements;
+        List<Map<String, dynamic>>? reads;
+        void emit() {
+          if (announcements == null || reads == null) return;
+          final readIds = reads!.map((row) => row['announcement_id']).toSet();
+          controller.add(announcements!
+              .map((row) =>
+                  _parseAnnouncement(row, isRead: readIds.contains(row['id'])))
+              .toList());
+        }
+
+        final a = _client
+            .from('foundation_announcements')
+            .stream(primaryKey: ['id'])
+            .eq('status', 'published')
+            .order('created_at', ascending: false)
+            .listen((rows) {
+              announcements = rows;
+              emit();
+            }, onError: controller.addError);
+        final r = _client
+            .from('announcement_reads')
+            .stream(primaryKey: ['user_id', 'announcement_id'])
+            .eq('user_id', userId)
+            .listen((rows) {
+              reads = rows;
+              emit();
+            }, onError: controller.addError);
+        controller.onCancel = () async {
+          await a.cancel();
+          await r.cancel();
+        };
+      });
+
+  @override
+  Future<void> markAnnouncementsRead(String userId, List<String> ids) async {
+    if (ids.isEmpty) return;
+    await _client.from('announcement_reads').upsert(
+          ids.map((id) => {'user_id': userId, 'announcement_id': id}).toList(),
+          onConflict: 'user_id,announcement_id',
+          ignoreDuplicates: true,
+        );
+  }
+
+  @override
+  Future<void> createAnnouncement(
+      AppSession session, String message, String? campaignId) async {
+    final id = session.foundationId;
+    if (id == null) {
+      throw const AuthException('Foundation access required',
+          code: 'permission_denied');
+    }
+    final foundation = await _client
+        .from('foundations')
+        .select('name, status')
+        .eq('id', id)
+        .maybeSingle();
+    if (foundation == null || foundation['status'] != 'approved') {
+      throw const AuthException('Foundation access required',
+          code: 'permission_denied');
+    }
+    await _client.from('foundation_announcements').insert({
+      'foundation_id': id,
+      'foundation_name': foundation['name'],
+      'campaign_id': campaignId,
+      'message': message.trim(),
+      'status': campaignId == null ? 'published' : 'draft',
+    });
+  }
 
   Future<String> _upload(
       String bucket, AppSession session, UploadFile file) async {

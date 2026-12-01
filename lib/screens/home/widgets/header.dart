@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/fundraiser_service.dart';
 import '../../../logic/notifications/notifications_cubit.dart';
 import '../../../logic/notifications/notifications_state.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -14,7 +15,7 @@ import 'profile_menu.dart';
 /// Шапка главного экрана HomeScreen.
 ///
 /// Включает фирменный логотип и переходы в поиск, уведомления и профиль.
-/// Точка непрочитанных на колокольчике реактивно обновляется через [NotificationsCubit].
+/// Точка показывает непрочитанные объявления и демо-уведомления.
 class HomeHeader extends StatefulWidget {
   final ValueChanged<String> onSearchChanged;
   final bool isAuthenticated;
@@ -36,6 +37,37 @@ class HomeHeader extends StatefulWidget {
 class _HomeHeaderState extends State<HomeHeader> {
   final _searchController = TextEditingController();
   bool _isSearchExpanded = false;
+  Stream<List<FundAnnouncement>>? _announcements;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateAnnouncements();
+  }
+
+  @override
+  void didUpdateWidget(HomeHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session?.uid != widget.session?.uid) {
+      _announcements = null;
+      _updateAnnouncements();
+    }
+  }
+
+  void _updateAnnouncements() {
+    if (widget.session != null) {
+      final service = context.read<FundraiserService>();
+      final userId = widget.session!.uid;
+      _announcements ??= Stream.multi((controller) {
+        final subscription = service.watchAnnouncements(userId).listen(
+              controller.add,
+              onError: controller.addError,
+              onDone: controller.close,
+            );
+        controller.onCancel = subscription.cancel;
+      }, isBroadcast: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -49,7 +81,7 @@ class _HomeHeaderState extends State<HomeHeader> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const NotificationsScreen(),
+      builder: (_) => NotificationsScreen(session: widget.session),
     );
   }
 
@@ -141,8 +173,6 @@ class _HomeHeaderState extends State<HomeHeader> {
                 ),
                 const SizedBox(width: AppSizes.p8),
               ],
-
-              // Кнопка-колокольчик, статус которой слушает NotificationsCubit
               IconButton(
                 tooltip: 'Notifications',
                 onPressed: () => _openNotifications(context),
@@ -169,24 +199,31 @@ class _HomeHeaderState extends State<HomeHeader> {
                         right: 0,
                         child:
                             BlocBuilder<NotificationsCubit, NotificationsState>(
-                          builder: (context, state) {
-                            if (!state.hasUnread) {
-                              return const SizedBox.shrink();
-                            }
-                            return Container(
-                              key: const ValueKey('home-unread-indicator'),
-                              width: 9.0,
-                              height: 9.0,
-                              decoration: BoxDecoration(
-                                color: AppColors.blue,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.card,
-                                  width: 1.5,
+                          builder: (context, demo) =>
+                              StreamBuilder<List<FundAnnouncement>>(
+                            stream: _announcements,
+                            builder: (context, snapshot) {
+                              if (!demo.hasUnread &&
+                                  !(snapshot.data
+                                          ?.any((item) => !item.isRead) ??
+                                      false)) {
+                                return const SizedBox.shrink();
+                              }
+                              return Container(
+                                key: const ValueKey('home-unread-indicator'),
+                                width: 9.0,
+                                height: 9.0,
+                                decoration: BoxDecoration(
+                                  color: AppColors.blue,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.card,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ],

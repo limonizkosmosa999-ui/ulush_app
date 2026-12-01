@@ -31,14 +31,15 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
     String initialValue,
     ValueChanged<String> onSave,
   ) async {
-    final controller = TextEditingController(text: initialValue);
+    var input = initialValue;
     final value = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.background,
         title: Text(title),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: initialValue,
+          onChanged: (value) => input = value,
           autofocus: true,
           decoration: const InputDecoration(border: OutlineInputBorder()),
         ),
@@ -48,13 +49,12 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
             child: const Text('Отмена'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () => Navigator.pop(context, input.trim()),
             child: const Text('Сохранить'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (value != null && value.isNotEmpty && mounted) {
       setState(() => onSave(value));
     }
@@ -79,6 +79,7 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
                   title: 'Профиль фонда',
                   showSettings: true,
                 ),
+                const Text('ДЕМО: данные ниже показаны для примера.'),
                 const SizedBox(height: AppSizes.p16),
                 const Center(
                   child: CircleAvatar(
@@ -549,14 +550,15 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
   String _bankAccount = 'Оптима Банк ···· 4821';
 
   Future<void> _editBankAccount() async {
-    final controller = TextEditingController(text: _bankAccount);
+    var input = _bankAccount;
     final account = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.background,
         title: const Text('Счёт для выплат'),
-        content: TextField(
-          controller: controller,
+        content: TextFormField(
+          initialValue: _bankAccount,
+          onChanged: (value) => input = value,
           decoration: const InputDecoration(
             labelText: 'Банк и последние цифры счёта',
             border: OutlineInputBorder(),
@@ -568,13 +570,12 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
             child: const Text('Отмена'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            onPressed: () => Navigator.pop(context, input.trim()),
             child: const Text('Сохранить'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (account != null && account.isNotEmpty && mounted) {
       setState(() => _bankAccount = account);
     }
@@ -596,6 +597,7 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
               ),
               children: [
                 const FundPageHeader(title: 'Выплаты'),
+                const Text('ДЕМО: выплаты и счёт показаны для примера.'),
                 const SizedBox(height: AppSizes.p12),
                 Container(
                   padding: const EdgeInsets.all(AppSizes.p20),

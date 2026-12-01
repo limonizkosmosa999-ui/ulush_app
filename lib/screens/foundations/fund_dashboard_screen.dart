@@ -243,13 +243,14 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                               ?.where((item) => item.id == report.campaignId)
                               .firstOrNull
                               ?.title ??
-                          'Сбор ${report.campaignId}',
+                          'Отчёт по сбору',
                     ),
                     subtitle: Text(switch (report.status) {
                       'approved' => 'Одобрен',
                       'rejected' => 'Отклонён',
                       _ => 'На проверке',
                     }),
+                    onTap: () => _openFundPage(const FundReportsScreen()),
                   ),
               const SizedBox(height: AppSizes.p16),
               const Text(

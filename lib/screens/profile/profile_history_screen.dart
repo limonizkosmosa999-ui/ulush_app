@@ -41,93 +41,98 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
         child: AdaptiveContainer(
           maxWidth: 720.0,
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSizes.p20,
-                AppSizes.p12,
-                AppSizes.p20,
-                AppSizes.p8,
-              ),
-              child: Row(
-                children: [
-                  const AppBackButton(),
-                  const SizedBox(width: AppSizes.p12),
-                  Expanded(
-                    child: Text(
-                      'Мои пожертвования',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.h1.copyWith(fontSize: 24),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
-              child: _DonationSummary(
-                amount: '1 650 сом',
-                fundraiserCount: MockData.donations.length,
-              ),
-            ),
-            const SizedBox(height: AppSizes.p14),
-            SizedBox(
-              height: 46,
-              child: ListView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.p20,
-                ),
-                scrollDirection: Axis.horizontal,
-                children: [
-                  _FilterChip(
-                    label: 'Все',
-                    selected: _filter == _DonationFilter.all,
-                    onTap: () => _selectFilter(_DonationFilter.all),
-                  ),
-                  const SizedBox(width: AppSizes.p8),
-                  _FilterChip(
-                    label: 'Ждём отчёт',
-                    selected: _filter == _DonationFilter.waitingForVideo,
-                    onTap: () => _selectFilter(_DonationFilter.waitingForVideo),
-                  ),
-                  const SizedBox(width: AppSizes.p8),
-                  _FilterChip(
-                    label: 'С видео',
-                    selected: _filter == _DonationFilter.withVideo,
-                    onTap: () => _selectFilter(_DonationFilter.withVideo),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSizes.p14),
-            Expanded(
-              child: ListView.separated(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.p20,
-                  0,
+                  AppSizes.p12,
                   AppSizes.p20,
-                  AppSizes.p20,
+                  AppSizes.p8,
                 ),
-                itemCount: _visibleDonations.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: AppSizes.p10),
-                itemBuilder: (context, index) {
-                  final donation = _visibleDonations[index];
-                  return _DonationCard(
-                    donation: donation,
-                    onTap: () => _openDonation(context, donation),
-                  );
-                },
+                child: Row(
+                  children: [
+                    const AppBackButton(),
+                    const SizedBox(width: AppSizes.p12),
+                    Expanded(
+                      child: Text(
+                        'Мои пожертвования',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.h1.copyWith(fontSize: 24),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSizes.p20),
+                child: Text('ДЕМО: пожертвования показаны для примера.'),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
+                child: _DonationSummary(
+                  amount: '1 650 сом',
+                  fundraiserCount: MockData.donations.length,
+                ),
+              ),
+              const SizedBox(height: AppSizes.p14),
+              SizedBox(
+                height: 46,
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.p20,
+                  ),
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    _FilterChip(
+                      label: 'Все',
+                      selected: _filter == _DonationFilter.all,
+                      onTap: () => _selectFilter(_DonationFilter.all),
+                    ),
+                    const SizedBox(width: AppSizes.p8),
+                    _FilterChip(
+                      label: 'Ждём отчёт',
+                      selected: _filter == _DonationFilter.waitingForVideo,
+                      onTap: () =>
+                          _selectFilter(_DonationFilter.waitingForVideo),
+                    ),
+                    const SizedBox(width: AppSizes.p8),
+                    _FilterChip(
+                      label: 'С видео',
+                      selected: _filter == _DonationFilter.withVideo,
+                      onTap: () => _selectFilter(_DonationFilter.withVideo),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSizes.p14),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.p20,
+                    0,
+                    AppSizes.p20,
+                    AppSizes.p20,
+                  ),
+                  itemCount: _visibleDonations.length,
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: AppSizes.p10),
+                  itemBuilder: (context, index) {
+                    final donation = _visibleDonations[index];
+                    return _DonationCard(
+                      donation: donation,
+                      onTap: () => _openDonation(context, donation),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   void _selectFilter(_DonationFilter filter) {
     setState(() => _filter = filter);

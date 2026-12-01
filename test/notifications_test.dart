@@ -65,8 +65,18 @@ void main() {
     );
     expect(find.text('Сбор закрыт: школьные принадлежности'), findsOneWidget);
     expect(find.text('Платёж 300 сом получен'), findsOneWidget);
-    expect(find.text('Сбор для Гульсары собрал 64%'), findsOneWidget);
     expect(find.text('Смотреть видео'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Сбор для Гульсары собрал 64%'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(NotificationsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Сбор для Гульсары собрал 64%'), findsOneWidget);
 
     await tester.tap(find.text('Прочитать все'));
     await tester.pumpAndSettle();

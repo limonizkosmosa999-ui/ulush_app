@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/constants/app_colors.dart';
@@ -27,7 +26,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       : 'Пользователь';
   String _email = 'aigerim.s@mail.com';
   late String _phoneNumber;
-  String _selectedCard = 'Visa ···· 4242';
 
   @override
   void initState() {
@@ -47,201 +45,167 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: AdaptiveContainer(
           maxWidth: 720.0,
           child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.p20,
-            AppSizes.p12,
-            AppSizes.p20,
-            AppSizes.p24,
-          ),
-          children: [
-            Row(
-              children: [
-                const AppBackButton(),
-                Expanded(
-                  child: Text(
-                    'Профиль',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.h1.copyWith(fontSize: 22),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Настройки',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ProfileSettingsScreen(),
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.p20,
+              AppSizes.p12,
+              AppSizes.p20,
+              AppSizes.p24,
+            ),
+            children: [
+              Row(
+                children: [
+                  const AppBackButton(),
+                  Expanded(
+                    child: Text(
+                      'Профиль',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.h1.copyWith(fontSize: 22),
                     ),
                   ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.card,
-                    foregroundColor: AppColors.ink,
-                    fixedSize: const Size(52, 52),
+                  IconButton(
+                    tooltip: 'Настройки',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ProfileSettingsScreen(),
+                      ),
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppColors.card,
+                      foregroundColor: AppColors.ink,
+                      fixedSize: const Size(52, 52),
+                    ),
+                    icon: const Icon(Icons.settings_outlined),
                   ),
-                  icon: const Icon(Icons.settings_outlined),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p16),
-            Center(
-              child: CircleAvatar(
-                radius: 56,
-                backgroundColor: AppColors.green,
-                child: Text(
-                  _initials(_name),
-                  style: AppTextStyles.h1.copyWith(
-                    color: AppColors.white,
-                    fontSize: 38,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                ],
               ),
-            ),
-            const SizedBox(height: AppSizes.p8),
-            Text(
-              _name,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.h1.copyWith(fontSize: 27),
-            ),
-            const SizedBox(height: AppSizes.p2),
-            Text(
-              'Данные пожертвований ниже демонстрационные',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySoft,
-            ),
-            const SizedBox(height: AppSizes.p20),
-            const Row(
-              children: [
-                Expanded(
-                  child: _ProfileStat(
-                    value: '1 650',
-                    label: 'сом отдано',
-                    highlighted: true,
-                  ),
-                ),
-                SizedBox(width: AppSizes.p8),
-                Expanded(
-                  child: _ProfileStat(value: '4', label: 'сбора'),
-                ),
-                SizedBox(width: AppSizes.p8),
-                Expanded(
-                  child: _ProfileStat(value: '2', label: 'видеоотчёта'),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSizes.p24),
-            Row(
-              children: [
-                Expanded(
+              const SizedBox(height: AppSizes.p16),
+              Center(
+                child: CircleAvatar(
+                  radius: 56,
+                  backgroundColor: AppColors.green,
                   child: Text(
-                    'Видеоотчёты',
-                    style: AppTextStyles.h2.copyWith(fontSize: 20),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const VideoReportsScreen(),
-                    ),
-                  ),
-                  child: Text(
-                    'Все',
-                    style: AppTextStyles.body.copyWith(
-                      color: AppColors.blue,
+                    _initials(_name),
+                    style: AppTextStyles.h1.copyWith(
+                      color: AppColors.white,
+                      fontSize: 38,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-              ],
-            ),
-            SizedBox(
-              height: 214,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: videos.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: AppSizes.p10),
-                itemBuilder: (context, index) {
-                  final donation = videos[index];
-                  final video = MockData.feedVideos.firstWhere(
-                    (item) => item.id == donation.videoId,
-                  );
-                  return _ProfileVideoCard(
-                    title: donation.title,
-                    contribution: 'Ваш вклад ${donation.amount}',
-                    video: video,
-                  );
-                },
               ),
-            ),
-            const SizedBox(height: AppSizes.p24),
-            Text(
-              'Личные данные',
-              style: AppTextStyles.h2.copyWith(fontSize: 20),
-            ),
-            const SizedBox(height: AppSizes.p10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+              const SizedBox(height: AppSizes.p8),
+              Text(
+                _name,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.h1.copyWith(fontSize: 27),
               ),
-              child: Column(
+              const SizedBox(height: AppSizes.p2),
+              Text(
+                'Данные пожертвований ниже демонстрационные',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySoft,
+              ),
+              const SizedBox(height: AppSizes.p20),
+              const Row(
                 children: [
-                  _PersonalDataRow(
-                    icon: Icons.mail_outline_rounded,
-                    label: 'Email',
-                    value: widget.session?.email ?? _email,
-                    onEdit: widget.session == null ? _editEmail : null,
+                  Expanded(
+                    child: _ProfileStat(
+                      value: '1 650',
+                      label: 'сом отдано',
+                      highlighted: true,
+                    ),
                   ),
-                  const Divider(height: 1, color: AppColors.line),
-                  _PersonalDataRow(
-                    icon: Icons.phone_outlined,
-                    label: 'Телефон',
-                    value: _phoneNumber.isEmpty ? 'Не указан' : _phoneNumber,
-                    onEdit: _editPhoneNumber,
+                  SizedBox(width: AppSizes.p8),
+                  Expanded(
+                    child: _ProfileStat(value: '4', label: 'сбора'),
+                  ),
+                  SizedBox(width: AppSizes.p8),
+                  Expanded(
+                    child: _ProfileStat(value: '2', label: 'видеоотчёта'),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSizes.p24),
-            Text(
-              'Банковская карта',
-              style: AppTextStyles.h2.copyWith(fontSize: 20),
-            ),
-            const SizedBox(height: AppSizes.p10),
-            _BankCard(
-              cardLabel: _selectedCard,
-              onTap: _selectPaymentCard,
-            ),
-            const SizedBox(height: AppSizes.p10),
-            OutlinedButton.icon(
-              onPressed: _showAddCardNotice,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.ink,
-                backgroundColor: AppColors.card,
-                side: const BorderSide(
-                  color: Color(0xFFD8C5A8),
-                  style: BorderStyle.solid,
+              const SizedBox(height: AppSizes.p24),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Видеоотчёты',
+                      style: AppTextStyles.h2.copyWith(fontSize: 20),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const VideoReportsScreen(),
+                      ),
+                    ),
+                    child: Text(
+                      'Все',
+                      style: AppTextStyles.body.copyWith(
+                        color: AppColors.blue,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(
+                height: 214,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: videos.length,
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(width: AppSizes.p10),
+                  itemBuilder: (context, index) {
+                    final donation = videos[index];
+                    final video = MockData.feedVideos.firstWhere(
+                      (item) => item.id == donation.videoId,
+                    );
+                    return _ProfileVideoCard(
+                      title: donation.title,
+                      contribution: 'Ваш вклад ${donation.amount}',
+                      video: video,
+                    );
+                  },
                 ),
-                minimumSize: const Size.fromHeight(54),
-                shape: RoundedRectangleBorder(
+              ),
+              const SizedBox(height: AppSizes.p24),
+              Text(
+                'Личные данные',
+                style: AppTextStyles.h2.copyWith(fontSize: 20),
+              ),
+              const SizedBox(height: AppSizes.p10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
                   borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                 ),
-              ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(
-                'Добавить карту',
-                style: AppTextStyles.button.copyWith(
-                  color: AppColors.ink,
-                  fontSize: 15,
+                child: Column(
+                  children: [
+                    _PersonalDataRow(
+                      icon: Icons.mail_outline_rounded,
+                      label: 'Email',
+                      value: widget.session?.email ?? _email,
+                      onEdit: widget.session == null ? _editEmail : null,
+                    ),
+                    const Divider(height: 1, color: AppColors.line),
+                    _PersonalDataRow(
+                      icon: Icons.phone_outlined,
+                      label: 'Телефон',
+                      value: _phoneNumber.isEmpty ? 'Не указан' : _phoneNumber,
+                      onEdit: _editPhoneNumber,
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -283,8 +247,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       try {
         await context.read<AuthService>().updatePhone(value);
         if (mounted) setState(() => _phoneNumber = value);
-      } on PostgrestException catch (error) {
-        debugPrint('Profile phone update failed: ${error.code}');
+      } on Exception catch (error) {
+        debugPrint('Profile phone update failed: $error');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Не удалось сохранить телефон')),
@@ -309,67 +273,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         label: label,
         hint: hint,
         keyboardType: keyboardType,
-      ),
-    );
-  }
-
-  Future<void> _selectPaymentCard() async {
-    const cards = ['Visa ···· 4242', 'Mastercard ···· 1088'];
-    final selectedCard = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: AppColors.background,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Банковская карта',
-                style: AppTextStyles.h2.copyWith(fontSize: 20),
-              ),
-              const SizedBox(height: AppSizes.p8),
-              Text(
-                'Тестовые данные для макета. Реальное списание не выполняется.',
-                style: AppTextStyles.bodySoft,
-              ),
-              const SizedBox(height: AppSizes.p12),
-              for (final card in cards)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.credit_card_rounded),
-                  title: Text(card),
-                  trailing: card == _selectedCard
-                      ? const Icon(Icons.check_circle, color: AppColors.green)
-                      : null,
-                  onTap: () => Navigator.pop(context, card),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (selectedCard != null && mounted) {
-      setState(() => _selectedCard = selectedCard);
-    }
-  }
-
-  void _showAddCardNotice() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Добавить карту'),
-        content: const Text(
-          'Подключение карты пока недоступно. Не вводите реальные данные '
-          'карты в демонстрационной версии.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Понятно'),
-          ),
-        ],
       ),
     );
   }
@@ -601,78 +504,6 @@ class _PersonalDataRow extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _BankCard extends StatelessWidget {
-  final String cardLabel;
-  final VoidCallback onTap;
-
-  const _BankCard({required this.cardLabel, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.ink,
-      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.p16,
-            vertical: AppSizes.p14,
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.credit_card_outlined,
-                color: AppColors.white,
-                size: 28,
-              ),
-              const SizedBox(width: AppSizes.p12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      cardLabel,
-                      style: AppTextStyles.h3.copyWith(
-                        color: AppColors.white,
-                        fontSize: 18,
-                      ),
-                    ),
-                    Text(
-                      'до 12/28 · для быстрой оплаты',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.line,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.p10,
-                  vertical: AppSizes.p4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.green,
-                  borderRadius: BorderRadius.circular(AppSizes.pillRadius),
-                ),
-                child: Text(
-                  'Основная',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

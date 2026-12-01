@@ -10,6 +10,59 @@ class FakeFundraiserService implements FundraiserService {
   final _changes = StreamController<List<Fundraiser>>.broadcast();
   final List<FundReport> reports = [];
   final _reportChanges = StreamController<List<FundReport>>.broadcast();
+  final List<FundAnnouncement> announcements = [];
+  final _announcementChanges =
+      StreamController<List<FundAnnouncement>>.broadcast();
+  final _readIds = <String, Set<String>>{};
+  final List<PublicFoundation> foundations = [];
+  @override
+  Stream<List<PublicFoundation>> watchFoundations() =>
+      Stream.value(List.of(foundations));
+
+  @override
+  Stream<List<FundAnnouncement>> watchFoundationAnnouncements(
+      String foundationId) async* {
+    yield List.of(announcements);
+    yield* _announcementChanges.stream;
+  }
+
+  @override
+  Stream<List<FundAnnouncement>> watchAnnouncements(String userId) async* {
+    List<FundAnnouncement> visible() => announcements
+        .where((a) => a.status == 'published')
+        .map((a) => FundAnnouncement(
+            id: a.id,
+            foundationName: a.foundationName,
+            message: a.message,
+            createdAt: a.createdAt,
+            status: a.status,
+            isRead: _readIds[userId]?.contains(a.id) ?? false))
+        .toList();
+    yield visible();
+    await for (final _ in _announcementChanges.stream) {
+      yield visible();
+    }
+  }
+
+  @override
+  Future<void> createAnnouncement(
+      AppSession session, String message, String? campaignId) async {
+    announcements.add(FundAnnouncement(
+      id: 'announcement-${announcements.length}',
+      foundationName: 'Тестовый фонд',
+      message: message,
+      createdAt: DateTime.now(),
+      status: campaignId == null ? 'published' : 'draft',
+      campaignId: campaignId,
+    ));
+    _announcementChanges.add(List.of(announcements));
+  }
+
+  @override
+  Future<void> markAnnouncementsRead(String userId, List<String> ids) async {
+    _readIds.putIfAbsent(userId, () => {}).addAll(ids);
+    _announcementChanges.add(List.of(announcements));
+  }
 
   @override
   Stream<List<Fundraiser>> watchAll() async* {
@@ -18,7 +71,9 @@ class FakeFundraiserService implements FundraiserService {
   }
 
   @override
-  Stream<List<Fundraiser>> watchFoundation(String foundationId) => watchAll();
+  Stream<List<Fundraiser>> watchFoundation(String foundationId) =>
+      watchAll().map((items) =>
+          items.where((item) => item.foundationId == foundationId).toList());
 
   @override
   Stream<Fundraiser?> watchFundraiser(String id) => watchAll()

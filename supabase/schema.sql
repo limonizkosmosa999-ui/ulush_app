@@ -6,6 +6,21 @@ create table public.profiles (
   phone text not null default '' check (char_length(phone) <= 30)
 );
 
+create function public.create_profile_for_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id) values (new.id)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+revoke all on function public.create_profile_for_new_user() from public, anon, authenticated;
+create trigger ulush_create_profile after insert on auth.users
+for each row execute function public.create_profile_for_new_user();
+insert into public.profiles (id)
+select id from auth.users
+on conflict (id) do nothing;
+
 create table public.foundation_applications (
   user_id uuid primary key references auth.users(id),
   foundation_name text not null check (char_length(trim(foundation_name)) between 1 and 120),

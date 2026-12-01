@@ -8,6 +8,7 @@ import '../../foundations/fund_dashboard_screen.dart';
 import '../../foundations/fund_application_screen.dart';
 import '../../foundations/fund_section_screens.dart';
 import '../../foundations/fundraiser_form_screen.dart';
+import '../../foundations/fund_announcements_screen.dart';
 import '../../foundations/foundations_screen.dart';
 import '../../profile/profile_history_screen.dart';
 import '../../profile/profile_screen.dart';
@@ -74,7 +75,6 @@ abstract final class ProfileMenu {
                           _ProfileMenuItem(
                             leading: const Icon(Icons.people_outline_rounded),
                             label: 'Фонды',
-                            trailing: '12',
                             onTap: () => Navigator.pop(
                               dialogContext,
                               'fundraisers',
@@ -109,6 +109,12 @@ abstract final class ProfileMenu {
                               dialogContext,
                               'create_fundraiser',
                             ),
+                          ),
+                          _ProfileMenuItem(
+                            leading: const Icon(Icons.campaign_outlined),
+                            label: 'Объявления',
+                            onTap: () =>
+                                Navigator.pop(dialogContext, 'announcements'),
                           ),
                           _ProfileMenuItem(
                             leading: const Icon(Icons.fact_check_outlined),
@@ -233,6 +239,11 @@ abstract final class ProfileMenu {
             builder: (_) => const FundReportsScreen(),
           ),
         );
+        return;
+      case 'announcements':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => const FundAnnouncementsScreen(),
+        ));
         return;
       case 'payouts':
         await Navigator.of(context).push(
@@ -442,7 +453,6 @@ class _ProfileMenuItem extends StatelessWidget {
   final Widget leading;
   final String label;
   final VoidCallback onTap;
-  final String? trailing;
   final bool highlighted;
   final bool trailingIcon;
 
@@ -450,7 +460,6 @@ class _ProfileMenuItem extends StatelessWidget {
     required this.leading,
     required this.label,
     required this.onTap,
-    this.trailing,
     this.highlighted = false,
     this.trailingIcon = false,
   });
@@ -484,30 +493,9 @@ class _ProfileMenuItem extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSizes.p14),
                 Expanded(child: Text(label, style: AppTextStyles.body)),
-                if (trailing != null || trailingIcon) ...[
+                if (trailingIcon) ...[
                   const SizedBox(width: AppSizes.p8),
-                  if (!trailingIcon)
-                    Container(
-                      constraints: const BoxConstraints(minWidth: 24),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p6,
-                        vertical: AppSizes.p2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.green,
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.pillRadius),
-                      ),
-                      child: Text(
-                        trailing!,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.white,
-                        ),
-                      ),
-                    )
-                  else
-                    const IconTheme(
+                  const IconTheme(
                       data: IconThemeData(
                         color: AppColors.ink,
                         size: AppSizes.iconLarge,
