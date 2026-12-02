@@ -5,7 +5,7 @@ import '../../core/constants/app_colors.dart';
 /// Анимированный сплеш-скрин приложения Ulush.
 ///
 /// Последовательность анимации:
-/// 1. Фирменный фон (300мс)
+/// 1. Фирменный фон
 /// 2. Мягкое появление логотипа строго по центру экрана (easeOutCubic)
 /// 3. Плавный кинематографичный переход (easeInOutCubic):
 ///    логотип скользит из центра влево и масштабируется к финальному размеру,
@@ -93,10 +93,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   void _initAnimations() {
-    // Фаза 1: мягкое появление логотипа (1000мс)
+    // Фаза 1: мягкое появление логотипа
     _appearController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 400),
     );
 
     _appearFade = CurvedAnimation(
@@ -111,10 +111,10 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Фаза 2: кинематографичное скольжение и появление названия (900мс)
+    // Фаза 2: скольжение и появление названия
     _slideController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 350),
     );
 
     // Кривая easeInOutCubic гарантирует идеальную плавность без рывков
@@ -135,10 +135,10 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Фаза 3: финальное растворение (450мс)
+    // Фаза 3: финальное растворение
     _exitController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 450),
+      duration: const Duration(milliseconds: 200),
     );
 
     _exitFade = Tween<double>(begin: 1.0, end: 0.0).animate(
@@ -151,7 +151,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _runSequence() async {
     // 1. Короткая пауза перед стартом
-    await Future.delayed(const Duration(milliseconds: 350));
+    await Future.delayed(const Duration(milliseconds: 100));
     if (!mounted) return;
 
     // 2. Плавно проявляем логотип по центру
@@ -159,7 +159,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     // 3. Пауза фиксации логотипа в центре
-    await Future.delayed(const Duration(milliseconds: 450));
+    await Future.delayed(const Duration(milliseconds: 150));
     if (!mounted) return;
 
     // 4. Плавно сдвигаем логотип влево и открываем название
@@ -167,7 +167,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     // 5. Пауза для комфортного чтения названия
-    await Future.delayed(const Duration(milliseconds: 1100));
+    await Future.delayed(const Duration(milliseconds: 200));
     if (!mounted) return;
 
     // 6. Плавное растворение и переход
@@ -180,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: const Duration(milliseconds: 400),
+        transitionDuration: const Duration(milliseconds: 200),
       ),
     );
   }

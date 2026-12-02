@@ -65,6 +65,57 @@ void main() {
     expect(find.text('Контактное лицо'), findsNothing);
   });
 
+  for (final button in ['Войти как клиент', 'Назад']) {
+    testWidgets('foundation sign-in $button works without a previous route',
+        (tester) async {
+      await tester.pumpWidget(RepositoryProvider<AuthService>.value(
+        value: FakeAuthService(),
+        child: const MaterialApp(home: FundAuthScreen()),
+      ));
+      if (button == 'Назад') {
+        await tester.tap(find.byTooltip(button));
+      } else {
+        await tester.tap(find.text(button));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(find.byType(FundAuthScreen), findsNothing);
+    });
+  }
+
+  testWidgets('signing out of foundation opens the main sign-in screen',
+      (tester) async {
+    final auth = FakeAuthService();
+    await auth.signInFoundation('fund@ulush.kg', 'UlushFund2026!');
+    await tester.pumpWidget(MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AuthService>.value(value: auth),
+        RepositoryProvider<FundraiserService>.value(
+            value: FakeFundraiserService()),
+      ],
+      child: const MaterialApp(home: FundSettingsScreen()),
+    ));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Выйти из кабинета'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выйти из кабинета'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Выйти'));
+    await tester.pumpAndSettle();
+    expect(auth.session, isNull);
+    expect(find.byType(AuthScreen), findsOneWidget);
+    expect(find.byType(FundAuthScreen), findsNothing);
+    await tester.tap(find.text('Войти как фонд'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Войти как клиент'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
   testWidgets('app starts on the guest home and profile opens sign in',
       (tester) async {
     await tester.pumpWidget(UlushApp(

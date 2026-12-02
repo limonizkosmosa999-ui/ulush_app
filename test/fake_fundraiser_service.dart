@@ -14,7 +14,29 @@ class FakeFundraiserService implements FundraiserService {
   final _announcementChanges =
       StreamController<List<FundAnnouncement>>.broadcast();
   final _readIds = <String, Set<String>>{};
+  final favorites = <String, Set<String>>{};
+  bool failFavoritesLoad = false;
+  bool failFavoritesSave = false;
   final List<PublicFoundation> foundations = [];
+
+  @override
+  Future<Set<String>> loadFavorites(String userId) async {
+    if (failFavoritesLoad) throw Exception('Test favorites load failure');
+    return Set.of(favorites[userId] ?? {});
+  }
+
+  @override
+  Future<void> setFavorite(
+      String userId, String fundraiserId, bool favorite) async {
+    if (failFavoritesSave) throw Exception('Test favorites save failure');
+    final items = favorites.putIfAbsent(userId, () => {});
+    if (favorite) {
+      items.add(fundraiserId);
+    } else {
+      items.remove(fundraiserId);
+    }
+  }
+
   @override
   Stream<List<PublicFoundation>> watchFoundations() =>
       Stream.value(List.of(foundations));

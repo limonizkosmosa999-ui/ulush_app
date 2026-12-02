@@ -46,6 +46,9 @@ void main() {
       child: const MaterialApp(home: FundAnnouncementsScreen()),
     ));
     await tester.pumpAndSettle();
+    expect(find.text('ДЕМО: примеры объявлений'), findsOneWidget);
+    expect(find.text('Примеры не отправлены и не сохранены в Supabase.'),
+        findsOneWidget);
     await tester.tap(find.text('Опубликовать'));
     await tester.pumpAndSettle();
     expect(service.announcements, isEmpty);

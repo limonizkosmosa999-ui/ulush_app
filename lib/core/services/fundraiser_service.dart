@@ -97,6 +97,8 @@ abstract interface class FundraiserService {
   Future<void> createAnnouncement(
       AppSession session, String message, String? campaignId);
   Future<void> markAnnouncementsRead(String userId, List<String> ids);
+  Future<Set<String>> loadFavorites(String userId);
+  Future<void> setFavorite(String userId, String fundraiserId, bool favorite);
   Future<void> publish(AppSession session, FundraiserDraft draft);
   Future<void> submitReport(AppSession session, FundReport report);
 }
@@ -106,6 +108,33 @@ class SupabaseFundraiserService implements FundraiserService {
 
   final SupabaseClient _client;
   static const _uuid = Uuid();
+
+  @override
+  Future<Set<String>> loadFavorites(String userId) async {
+    final rows = await _client
+        .from('favorite_fundraisers')
+        .select('fundraiser_id')
+        .eq('user_id', userId);
+    return rows.map((row) => row['fundraiser_id'] as String).toSet();
+  }
+
+  @override
+  Future<void> setFavorite(
+      String userId, String fundraiserId, bool favorite) async {
+    if (favorite) {
+      await _client.from('favorite_fundraisers').upsert(
+        {'user_id': userId, 'fundraiser_id': fundraiserId},
+        onConflict: 'user_id,fundraiser_id',
+        ignoreDuplicates: true,
+      );
+    } else {
+      await _client
+          .from('favorite_fundraisers')
+          .delete()
+          .eq('user_id', userId)
+          .eq('fundraiser_id', fundraiserId);
+    }
+  }
 
   @override
   Stream<List<PublicFoundation>> watchFoundations() => _client

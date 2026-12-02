@@ -14,10 +14,10 @@ abstract final class AppImages {
   static const String kitFood = 'assets/images/kit_food.jpg';
 
   /// Набор школьных принадлежностей и рюкзака.
-  static const String kitSchool = 'assets/images/kit_school.png';
+  static const String kitSchool = 'assets/images/kit_school.jpg';
 
   /// Набор зимней радости, сладостей и тепла.
-  static const String kitJoy = 'assets/images/kit_joy.png';
+  static const String kitJoy = 'assets/images/kit_joy.jpg';
 
   // --- Категории сборов ---
   /// Категория «Аниматоры для детей».

@@ -177,6 +177,22 @@ class _FundAnnouncementsScreenState extends State<FundAnnouncementsScreen> {
           key: ValueKey(session.foundationId),
           foundationId: session.foundationId!,
         ),
+        const SizedBox(height: AppSizes.p20),
+        const Text('ДЕМО: примеры объявлений',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text('Примеры не отправлены и не сохранены в Supabase.'),
+        const Card(
+          child: ListTile(
+            title: Text('Спасибо за поддержку! Мы готовим помощь для детей.'),
+            subtitle: Text('Для всех пользователей · пример'),
+          ),
+        ),
+        const Card(
+          child: ListTile(
+            title: Text('По сбору продуктов: доставка немного задерживается.'),
+            subtitle: Text('Новость сбора · пример'),
+          ),
+        ),
       ],
     );
   }

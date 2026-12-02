@@ -10,7 +10,7 @@ import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../shared/widgets/app_back_button.dart';
 import '../../shared/widgets/adaptive_container.dart';
-import 'fund_auth_screen.dart';
+import '../auth/auth_screen.dart';
 import 'fundraiser_form_screen.dart';
 import 'fundraiser_report_screen.dart';
 
@@ -887,8 +887,8 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
         return;
       }
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => const FundAuthScreen()),
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
         (route) => false,
       );
     }

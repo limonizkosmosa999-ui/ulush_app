@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../shared/widgets/app_back_button.dart';
+import '../auth/auth_screen.dart';
 import 'fund_application_screen.dart';
 import 'fund_dashboard_screen.dart';
 
@@ -46,9 +47,9 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: AppBackButton(),
+                      child: AppBackButton(onPressed: _openClientSignIn),
                     ),
                     const SizedBox(height: AppSizes.p24),
                     const CircleAvatar(
@@ -73,7 +74,7 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
                       style: AppTextStyles.bodySoft,
                     ),
                     TextButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
+                      onPressed: _openClientSignIn,
                       child: const Text('Войти как клиент'),
                     ),
                     const SizedBox(height: AppSizes.p24),
@@ -167,6 +168,17 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
     );
   }
 
+  void _openClientSignIn() {
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+    } else {
+      navigator.pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+      );
+    }
+  }
+
   InputDecoration _decoration(String label) {
     return InputDecoration(
       labelText: label,
@@ -209,7 +221,8 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
     } on PostgrestException catch (error) {
       debugPrint('Foundation sign-in failed: ${error.code}');
       if (mounted) {
-        setState(() => _error = 'Не удалось проверить доступ фонда. Попробуйте позже.');
+        setState(() =>
+            _error = 'Не удалось проверить доступ фонда. Попробуйте позже.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -230,7 +243,8 @@ class _FundAuthScreenState extends State<FundAuthScreen> {
       await context.read<AuthService>().sendPasswordReset(email);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Если аккаунт существует, письмо для восстановления отправлено.'),
+        content: Text(
+            'Если аккаунт существует, письмо для восстановления отправлено.'),
       ));
     } on AuthException catch (error) {
       if (mounted) setState(() => _error = authErrorMessage(error));

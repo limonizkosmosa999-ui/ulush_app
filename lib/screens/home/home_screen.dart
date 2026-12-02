@@ -36,12 +36,118 @@ class _HomeScreenState extends State<HomeScreen> {
   String _searchQuery = '';
   bool _showFavorites = false;
   final Set<String> _favoriteFundraiserIds = {};
+  final Set<String> _pendingFavoriteIds = {};
+  bool _favoritesInitialized = false;
+  bool _favoritesLoading = false;
+  bool _favoritesLoadFailed = false;
+  int _favoritesGeneration = 0;
   Stream<List<Fundraiser>>? _fundraisers;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _fundraisers ??= context.read<FundraiserService>().watchAll();
+    if (!_favoritesInitialized) {
+      _favoritesInitialized = true;
+      _initializeFavorites();
+    }
+  }
+
+  @override
+  void didUpdateWidget(HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session?.uid != widget.session?.uid) {
+      _initializeFavorites();
+    }
+  }
+
+  void _initializeFavorites() {
+    _favoritesGeneration++;
+    _favoriteFundraiserIds.clear();
+    _pendingFavoriteIds.clear();
+    _favoritesLoadFailed = false;
+    final userId = widget.session?.uid;
+    _favoritesLoading = userId != null;
+    if (userId != null) {
+      _loadFavorites(userId, _favoritesGeneration);
+    }
+  }
+
+  Future<void> _loadFavorites(String userId, int generation) async {
+    try {
+      final favorites =
+          await context.read<FundraiserService>().loadFavorites(userId);
+      if (!mounted || generation != _favoritesGeneration) return;
+      setState(() {
+        _favoriteFundraiserIds
+          ..clear()
+          ..addAll(favorites);
+        _favoritesLoading = false;
+        _favoritesLoadFailed = false;
+      });
+    } catch (error) {
+      debugPrint('Failed to load favorites: $error');
+      if (!mounted || generation != _favoritesGeneration) return;
+      setState(() {
+        _favoritesLoading = false;
+        _favoritesLoadFailed = true;
+      });
+    }
+  }
+
+  void _retryLoadingFavorites() {
+    final userId = widget.session?.uid;
+    if (userId == null) return;
+    setState(() {
+      _favoritesLoading = true;
+      _favoritesLoadFailed = false;
+    });
+    _loadFavorites(userId, _favoritesGeneration);
+  }
+
+  Future<void> _toggleFavorite(String fundraiserId) async {
+    final userId = widget.session?.uid;
+    if (userId != null &&
+        (_favoritesLoading ||
+            _favoritesLoadFailed ||
+            _pendingFavoriteIds.contains(fundraiserId))) {
+      return;
+    }
+
+    final favorite = !_favoriteFundraiserIds.contains(fundraiserId);
+    setState(() {
+      if (favorite) {
+        _favoriteFundraiserIds.add(fundraiserId);
+      } else {
+        _favoriteFundraiserIds.remove(fundraiserId);
+      }
+      if (userId != null) _pendingFavoriteIds.add(fundraiserId);
+    });
+    if (userId == null) return;
+
+    final generation = _favoritesGeneration;
+    try {
+      await context
+          .read<FundraiserService>()
+          .setFavorite(userId, fundraiserId, favorite);
+    } catch (error) {
+      debugPrint('Failed to save favorite: $error');
+      if (!mounted || generation != _favoritesGeneration) return;
+      setState(() {
+        if (favorite) {
+          _favoriteFundraiserIds.remove(fundraiserId);
+        } else {
+          _favoriteFundraiserIds.add(fundraiserId);
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Не удалось сохранить избранное. Попробуйте ещё раз.'),
+      ));
+    } finally {
+      if (mounted && generation == _favoritesGeneration) {
+        setState(() => _pendingFavoriteIds.remove(fundraiserId));
+      }
+    }
   }
 
   @override
@@ -101,6 +207,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 else if (!snapshot.hasData)
                   const Center(child: CircularProgressIndicator()),
+                if (_favoritesLoadFailed)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
+                    child: Row(
+                      children: [
+                        const Expanded(
+                          child: Text('Не удалось загрузить избранное.'),
+                        ),
+                        TextButton(
+                          onPressed: _retryLoadingFavorites,
+                          child: const Text('Повторить'),
+                        ),
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     AppSizes.p20,
@@ -130,7 +251,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Text(
                       _showFavorites
-                          ? 'Добавьте сборы в избранное, чтобы видеть их здесь'
+                          ? _favoritesLoading
+                              ? 'Загружаем избранное...'
+                              : _favoritesLoadFailed
+                                  ? 'Избранное недоступно'
+                                  : 'Добавьте сборы в избранное, чтобы видеть их здесь'
                           : normalizedQuery.isNotEmpty
                               ? 'Сборы не найдены'
                               : 'В этой категории пока нет сборов',
@@ -234,11 +359,11 @@ class _HomeScreenState extends State<HomeScreen> {
       showHomeActions: true,
       margin: margin,
       isFavorite: _favoriteFundraiserIds.contains(fundraiser.id),
-      onToggleFavorite: () => setState(() {
-        if (!_favoriteFundraiserIds.add(fundraiser.id)) {
-          _favoriteFundraiserIds.remove(fundraiser.id);
-        }
-      }),
+      onToggleFavorite: _favoritesLoading ||
+              _favoritesLoadFailed ||
+              _pendingFavoriteIds.contains(fundraiser.id)
+          ? null
+          : () => _toggleFavorite(fundraiser.id),
     );
   }
 }

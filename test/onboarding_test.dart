@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ulush/core/services/auth_service.dart';
 import 'package:ulush/core/services/fundraiser_service.dart';
 import 'package:ulush/screens/onboarding/onboarding_screen.dart';
+import 'package:ulush/screens/splash/splash_screen.dart';
 import 'package:ulush/layout/session_home.dart';
 import 'package:ulush/logic/feed/feed_cubit.dart';
 import 'package:ulush/logic/impact/impact_cubit.dart';
@@ -30,6 +31,16 @@ Widget _app() => MultiRepositoryProvider(
     );
 
 void main() {
+  testWidgets('splash transitions to the next screen promptly', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: SplashScreen(nextScreen: Text('Следующий экран')),
+    ));
+    for (var elapsed = 0; elapsed < 2200; elapsed += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Следующий экран'), findsOneWidget);
+  });
+
   testWidgets('onboarding completes and is skipped on the next launch',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

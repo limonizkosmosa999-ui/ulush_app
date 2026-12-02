@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/auth_service.dart';
@@ -18,6 +19,7 @@ import 'core/services/clear_auth_url_stub.dart'
 /// Точка входа в мобильное приложение благотворительной платформы «Ulush».
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
   final initialUri = Uri.base;
 
   await Supabase.initialize(

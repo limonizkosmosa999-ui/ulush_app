@@ -23,7 +23,7 @@ void main() {
     expect(find.text('Продукты для детского дома №2'), findsOneWidget);
     expect(find.text('Фонд «Умут»'), findsWidgets);
     expect(find.text('Недавние видеоотчёты'), findsOneWidget);
-    expect(find.byType(FundraiserCard), findsNWidgets(7));
+    expect(find.byType(FundraiserCard), findsNWidgets(12));
     expect(find.text('Ready–made Help Kits'), findsNothing);
   });
 
@@ -34,14 +34,47 @@ void main() {
     await tester.tap(find.text('Еда'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(FundraiserCard), findsNWidgets(2));
+    expect(find.byType(FundraiserCard), findsNWidgets(3));
     expect(find.text('Продукты для детского дома №2'), findsOneWidget);
     expect(find.text('Горячее питание для школьников'), findsOneWidget);
+    expect(find.text('Питание для семей с детьми'), findsOneWidget);
     expect(find.text('Школьные принадлежности для 18 ребят'), findsNothing);
 
+    for (final (category, title) in [
+      ('Тепло', 'Тёплые одеяла для семей'),
+      ('Школа', 'Учебники для сельской школы'),
+      ('Игрушки', 'Развивающие игры для малышей'),
+      ('Другое', 'Гигиенические наборы для семей'),
+    ]) {
+      await tester.ensureVisible(find.text(category));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(category));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+    }
+
+    await tester.ensureVisible(find.text('Все'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Все'));
     await tester.pumpAndSettle();
-    expect(find.byType(FundraiserCard), findsNWidgets(7));
+    expect(find.byType(FundraiserCard), findsNWidgets(12));
+  });
+
+  testWidgets('Gulsara appears in the first row on a laptop', (tester) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await launchAuthenticatedApp(tester);
+
+    final firstCard = tester.getRect(find.byType(FundraiserCard).at(0));
+    final gulsara = find.ancestor(
+      of: find.text('Операция для Гульсары, 71 год'),
+      matching: find.byType(FundraiserCard),
+    );
+    final gulsaraCard = tester.getRect(gulsara);
+    expect(gulsaraCard.top, firstCard.top);
+    expect(gulsaraCard.bottom, lessThan(768));
   });
 
   testWidgets('donation opens payment and payment success screens',
@@ -151,12 +184,12 @@ void main() {
     await tester.tap(find.byTooltip('Закрыть поиск'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
-    expect(find.byType(FundraiserCard), findsNWidgets(7));
+    expect(find.byType(FundraiserCard), findsNWidgets(12));
   });
 
   testWidgets('home favorites filter toggles fundraiser cards', (tester) async {
     await launchAuthenticatedApp(tester);
-    expect(find.byType(FundraiserCard), findsNWidgets(7));
+    expect(find.byType(FundraiserCard), findsNWidgets(12));
 
     await tester.tap(find.byTooltip('В избранное').first);
     await tester.pumpAndSettle();
