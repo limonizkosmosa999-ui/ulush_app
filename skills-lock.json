@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "higgsfield-faceless-video": {
+      "commit": "27000402070db19d958789d05b3b52b6f4718d7c",
+      "computedHash": "95c4288e64c35e561f8bf6afea57ff52289b8da4c71a519144d9de8a4e2fa125",
+      "skillPath": "higgsfield-faceless-video/SKILL.md",
+      "source": "higgsfield-ai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
