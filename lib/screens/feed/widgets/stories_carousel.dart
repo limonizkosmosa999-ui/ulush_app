@@ -28,7 +28,7 @@ class StoriesCarousel extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             itemCount: stories.length,
             separatorBuilder: (context, index) =>
-                const SizedBox(width: AppSizes.p14),
+                const SizedBox(width: AppSizes.p16),
             itemBuilder: (context, index) {
               final story = stories[index];
               final isSelected = story.id == selectedId;
@@ -76,14 +76,14 @@ class _StoryItem extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(
                 color: hasRing
-                    ? AppColors.greenBright
+                    ? AppColors.green
                     : AppColors.line.withValues(alpha: 0.9),
                 width: hasRing ? 2.6 : 1.5,
               ),
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: AppColors.greenBright.withValues(alpha: 0.3),
+                        color: AppColors.green.withValues(alpha: 0.3),
                         blurRadius: 8.0,
                         offset: const Offset(0, 2),
                       ),
@@ -115,12 +115,12 @@ class _StoryItem extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSizes.p6),
+          const SizedBox(height: AppSizes.p8),
           Text(
             story.title,
             style: AppTextStyles.bodySmall.copyWith(
               fontSize: 12.0,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w600,
               color: isSelected ? AppColors.ink : AppColors.ink,
             ),
           ),

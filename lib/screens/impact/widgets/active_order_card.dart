@@ -29,7 +29,7 @@ class ActiveOrderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSizes.p12),
       padding: const EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
-        color: AppColors.kit,
+        color: AppColors.greenTint,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       ),
       child: Column(
@@ -65,7 +65,7 @@ class ActiveOrderCard extends StatelessWidget {
                       order.title,
                       style: AppTextStyles.h3.copyWith(
                         fontSize: 16.0,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: AppSizes.p2),
@@ -81,7 +81,7 @@ class ActiveOrderCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: AppSizes.p14),
+          const SizedBox(height: AppSizes.p16),
 
           // 4-сегментная полоса прогресса (Segmented Progress Bar)
           _SegmentedProgressBar(
@@ -90,7 +90,7 @@ class ActiveOrderCard extends StatelessWidget {
             isDelivered: order.isDelivered,
           ),
 
-          const SizedBox(height: AppSizes.p14),
+          const SizedBox(height: AppSizes.p16),
 
           // Нижняя панель действий со скриншота
           Row(
@@ -100,8 +100,8 @@ class ActiveOrderCard extends StatelessWidget {
               order.isDelivered
                   ? Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p10,
-                        vertical: AppSizes.p6,
+                        horizontal: AppSizes.p12,
+                        vertical: AppSizes.p8,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.white,
@@ -115,16 +115,16 @@ class ActiveOrderCard extends StatelessWidget {
                             width: 7.0,
                             height: 7.0,
                             decoration: const BoxDecoration(
-                              color: AppColors.greenBright,
+                              color: AppColors.green,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: AppSizes.p6),
+                          const SizedBox(width: AppSizes.p8),
                           Text(
                             'Delivered',
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 12.0,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.ink,
                             ),
                           ),
@@ -133,8 +133,8 @@ class ActiveOrderCard extends StatelessWidget {
                     )
                   : Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p10,
-                        vertical: AppSizes.p6,
+                        horizontal: AppSizes.p12,
+                        vertical: AppSizes.p8,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.white,
@@ -147,9 +147,9 @@ class ActiveOrderCard extends StatelessWidget {
                           const Icon(
                             Icons.chat_bubble_outline_rounded,
                             size: 14.0,
-                            color: AppColors.blue,
+                            color: AppColors.green,
                           ),
-                          const SizedBox(width: AppSizes.p6),
+                          const SizedBox(width: AppSizes.p8),
                           Text(
                             'In WhatsApp',
                             style: AppTextStyles.bodySmall.copyWith(
@@ -184,15 +184,15 @@ class ActiveOrderCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSizes.p12,
-                          vertical: AppSizes.p6,
+                          vertical: AppSizes.p8,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.greenBright,
+                          color: AppColors.green,
                           borderRadius:
                               BorderRadius.circular(AppSizes.pillRadius),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.greenBright.withValues(alpha: 0.3),
+                              color: AppColors.green.withValues(alpha: 0.3),
                               blurRadius: 6.0,
                               offset: const Offset(0, 2),
                             ),
@@ -211,7 +211,7 @@ class ActiveOrderCard extends StatelessWidget {
                               'Watch Video',
                               style: AppTextStyles.button.copyWith(
                                 fontSize: 12.0,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -228,8 +228,8 @@ class ActiveOrderCard extends StatelessWidget {
                         child: Text(
                           'Open chat',
                           style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.blue,
-                            fontWeight: FontWeight.w700,
+                            color: AppColors.green,
+                            fontWeight: FontWeight.w600,
                             fontSize: 13.0,
                           ),
                         ),
@@ -277,14 +277,14 @@ class _SegmentedProgressBar extends StatelessWidget {
         // Если заказ доставлен — все сегменты сочного зеленого цвета
         // Если заказ еще активен — заполненные сегменты синие, остальные светло-голубые
         final segmentColor = isDelivered
-            ? AppColors.greenBright
-            : (isFilled ? AppColors.blue : AppColors.blueProgressTrack);
+            ? AppColors.green
+            : (isFilled ? AppColors.green : AppColors.line);
 
         return Expanded(
           child: Container(
             height: 5.0,
             margin: EdgeInsets.only(
-              right: index < totalSteps - 1 ? AppSizes.p6 : 0,
+              right: index < totalSteps - 1 ? AppSizes.p8 : 0,
             ),
             decoration: BoxDecoration(
               color: segmentColor,

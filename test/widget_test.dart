@@ -86,7 +86,7 @@ void main() {
 
     expect(find.byType(FundraiserDetailScreen), findsOneWidget);
     expect(find.text('Фонд «Умут»'), findsOneWidget);
-    expect(find.text('✓ Проверенный фонд · 31 отчёт'), findsOneWidget);
+    expect(find.text('Проверенный фонд · 31 отчёт'), findsOneWidget);
     expect(find.text('Что купит фонд'), findsOneWidget);
     expect(find.text('Крупы и макароны'), findsOneWidget);
     expect(find.text('Что будет дальше'), findsOneWidget);

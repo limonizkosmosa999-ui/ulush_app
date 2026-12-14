@@ -14,6 +14,7 @@ import '../profile/video_report_detail_screen.dart';
 import 'widgets/category_filter.dart';
 import 'widgets/fundraiser_card.dart';
 import 'widgets/header.dart';
+import '../../shared/widgets/verified_label.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isAuthenticated;
@@ -196,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSizes.p20),
                   child: Text(
-                    'Сборы с пометкой «ДЕМО» и видеоотчёты показаны для примера.',
+                    'Сборы с пометкой «Демо» и видеоотчёты показаны для примера.',
                     style: AppTextStyles.bodySmallSoft,
                   ),
                 ),
@@ -285,7 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         rows.add(
                           Padding(
-                            padding: const EdgeInsets.only(bottom: AppSizes.p10),
+                            padding: const EdgeInsets.only(bottom: AppSizes.p12),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -328,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: AppTextStyles.h2.copyWith(fontSize: 17.0),
                 ),
               ),
-              const SizedBox(height: AppSizes.p10),
+              const SizedBox(height: AppSizes.p12),
               SizedBox(
                 height: 164.0,
                 child: ListView.separated(
@@ -338,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   scrollDirection: Axis.horizontal,
                   itemCount: MockData.feedVideos.length,
                   separatorBuilder: (context, index) =>
-                      const SizedBox(width: AppSizes.p10),
+                      const SizedBox(width: AppSizes.p12),
                   itemBuilder: (context, index) {
                     final video = MockData.feedVideos[index];
                     return _RecentReportCard(video: video);
@@ -383,7 +384,7 @@ class _CampaignScopeSwitch extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.all(AppSizes.p4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE1E4E8),
+        color: const Color(0xFFF0E9DF),
         borderRadius: BorderRadius.circular(AppSizes.pillRadius),
       ),
       child: Row(
@@ -428,7 +429,6 @@ class _ScopeOption extends StatelessWidget {
             child: Text(
               label,
               style: AppTextStyles.chip.copyWith(
-                fontWeight: FontWeight.w700,
                 color: selected ? AppColors.ink : AppColors.inkSoft,
               ),
             ),
@@ -458,7 +458,7 @@ class _RecentReportCard extends StatelessWidget {
     };
 
     return SizedBox(
-      width: 206.0,
+      width: 208.0,
       child: Material(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -473,7 +473,7 @@ class _RecentReportCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 103.0,
+                height: 104.0,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
@@ -484,7 +484,7 @@ class _RecentReportCard extends StatelessWidget {
                     ),
                     const Center(
                       child: CircleAvatar(
-                        radius: 19.0,
+                        radius: 20.0,
                         backgroundColor: AppColors.background,
                         child: Icon(
                           Icons.play_arrow_rounded,
@@ -498,9 +498,9 @@ class _RecentReportCard extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSizes.p10,
-                  AppSizes.p6,
-                  AppSizes.p10,
+                  AppSizes.p12,
+                  AppSizes.p8,
+                  AppSizes.p12,
                   AppSizes.p8,
                 ),
                 child: Column(
@@ -513,13 +513,13 @@ class _RecentReportCard extends StatelessWidget {
                       style: AppTextStyles.h3.copyWith(fontSize: 12.0),
                     ),
                     const SizedBox(height: AppSizes.p2),
-                    Text(
-                      '✓ Фонд «$foundation» · ${video.duration}',
+                    VerifiedLabel(
+                      'Фонд «$foundation» · ${video.duration}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.bodySmall.copyWith(
                         color: AppColors.green,
-                        fontSize: 10.5,
+                        fontSize: 11.0,
                       ),
                     ),
                   ],

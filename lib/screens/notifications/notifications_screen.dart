@@ -74,7 +74,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             child: Column(
               children: [
-                const SizedBox(height: AppSizes.p10),
+                const SizedBox(height: AppSizes.p12),
                 Container(
                   width: 42.0,
                   height: 5.0,
@@ -97,7 +97,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           'Уведомления',
                           style: AppTextStyles.h1.copyWith(
                             fontSize: 22.0,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -114,7 +114,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     .toList());
                               },
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.blue,
+                          foregroundColor: AppColors.green,
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -122,7 +122,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         child: Text(
                           'Прочитать все',
                           style: AppTextStyles.body.copyWith(
-                            color: AppColors.blue,
+                            color: AppColors.green,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -160,7 +160,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                     trailing: item.isRead
                                         ? null
                                         : const Icon(Icons.circle,
-                                            size: 10, color: AppColors.blue),
+                                            size: 10, color: AppColors.green),
                                     onTap: item.isRead || _saving
                                         ? null
                                         : () => _markRead([item.id]),
@@ -229,13 +229,13 @@ class _NotificationEntry extends StatelessWidget {
     final background = item.isEarlierStyle
         ? AppColors.background
         : item.isHighlighted
-            ? AppColors.kit
+            ? AppColors.greenTint
             : AppColors.card;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSizes.p10),
+      margin: const EdgeInsets.only(bottom: AppSizes.p12),
       padding: const EdgeInsets.fromLTRB(
-        AppSizes.p14,
+        AppSizes.p16,
         AppSizes.p12,
         AppSizes.p12,
         AppSizes.p12,
@@ -258,7 +258,7 @@ class _NotificationEntry extends StatelessWidget {
                   item.title,
                   style: AppTextStyles.h3.copyWith(
                     fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     height: 1.3,
                   ),
                 ),
@@ -271,7 +271,7 @@ class _NotificationEntry extends StatelessWidget {
                   ),
                 ),
                 if (item.hasVideoAction) ...[
-                  const SizedBox(height: AppSizes.p10),
+                  const SizedBox(height: AppSizes.p12),
                   FilledButton.icon(
                     onPressed: onWatchVideo,
                     icon: const Icon(Icons.play_arrow_rounded, size: 18.0),
@@ -280,7 +280,7 @@ class _NotificationEntry extends StatelessWidget {
                       backgroundColor: AppColors.green,
                       foregroundColor: AppColors.white,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p14,
+                        horizontal: AppSizes.p16,
                         vertical: AppSizes.p8,
                       ),
                       minimumSize: const Size(0, 40),
@@ -292,18 +292,18 @@ class _NotificationEntry extends StatelessWidget {
             ),
           ),
           if (item.isUnread && onMarkRead != null) ...[
-            const SizedBox(width: AppSizes.p10),
+            const SizedBox(width: AppSizes.p12),
             GestureDetector(
               key: ValueKey('mark-read-${item.id}'),
               onTap: onMarkRead,
               behavior: HitTestBehavior.opaque,
               child: const Padding(
-                padding: EdgeInsets.only(top: AppSizes.p6),
+                padding: EdgeInsets.only(top: AppSizes.p8),
                 child: Icon(
                   Icons.circle,
                   key: ValueKey('notification-unread-dot'),
                   size: 11.0,
-                  color: AppColors.blue,
+                  color: AppColors.green,
                 ),
               ),
             ),

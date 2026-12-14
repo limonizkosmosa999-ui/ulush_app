@@ -231,7 +231,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSizes.p6),
+                const SizedBox(height: AppSizes.p8),
                 Text(
                   'Платёжная система пока не подключена.',
                   textAlign: TextAlign.center,
@@ -281,7 +281,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.add_photo_alternate_outlined, size: 26),
-                      const SizedBox(height: AppSizes.p6),
+                      const SizedBox(height: AppSizes.p8),
                       Text(
                           _image == null ? 'Добавить фото сбора' : _image!.name,
                           overflow: TextOverflow.ellipsis),
@@ -326,7 +326,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                     vertical: AppSizes.p4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.kit,
+                    color: AppColors.greenTint,
                     borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                   ),
                   child: Column(
@@ -335,7 +335,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                           index < _itemControllers.length;
                           index++) ...[
                         if (index > 0)
-                          const Divider(height: 1, color: Color(0xFFBFE4F6)),
+                          const Divider(height: 1, color: AppColors.line),
                         Row(
                           children: [
                             Expanded(
@@ -374,7 +374,7 @@ class _FundraiserFormScreenState extends State<FundraiserFormScreen> {
                                   ? null
                                   : _addItem,
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.blue,
+                            foregroundColor: AppColors.green,
                             padding: EdgeInsets.zero,
                           ),
                           icon: const Icon(Icons.add_rounded, size: 18),
@@ -440,7 +440,7 @@ class _FormLabel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppTextStyles.caption),
-          const SizedBox(height: AppSizes.p6),
+          const SizedBox(height: AppSizes.p8),
           child,
         ],
       ),
@@ -469,7 +469,7 @@ class _InputField extends StatelessWidget {
         fillColor: AppColors.card,
         suffixText: suffixText,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.p14,
+          horizontal: AppSizes.p16,
           vertical: AppSizes.p12,
         ),
         border: OutlineInputBorder(

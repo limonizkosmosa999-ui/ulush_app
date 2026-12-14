@@ -18,7 +18,7 @@ class HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSizes.p10),
+      margin: const EdgeInsets.only(bottom: AppSizes.p12),
       child: Material(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -26,7 +26,7 @@ class HistoryCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
           child: Padding(
-            padding: const EdgeInsets.all(AppSizes.p14),
+            padding: const EdgeInsets.all(AppSizes.p16),
             child: Row(
               children: [
                 ClipRRect(
@@ -57,7 +57,7 @@ class HistoryCard extends StatelessWidget {
                         item.title,
                         style: AppTextStyles.h3.copyWith(
                           fontSize: 16.0,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: AppSizes.p2),
@@ -74,7 +74,7 @@ class HistoryCard extends StatelessWidget {
                   item.priceText,
                   style: AppTextStyles.price.copyWith(
                     fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.ink,
                   ),
                 ),

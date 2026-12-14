@@ -10,25 +10,22 @@ abstract final class AppTextStyles {
   /// Логотип и акцентные надписи бренда.
   static TextStyle get logo => GoogleFonts.plusJakartaSans(
         fontSize: 22.0,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w600,
         color: AppColors.ink,
-        letterSpacing: -0.5,
       );
 
   /// Основные заголовки экранов (H1).
   static TextStyle get h1 => GoogleFonts.plusJakartaSans(
         fontSize: 20.0,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: AppColors.ink,
-        letterSpacing: -0.3,
       );
 
   /// Заголовки секций и крупных карточек (H2).
   static TextStyle get h2 => GoogleFonts.plusJakartaSans(
         fontSize: 17.0,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: AppColors.ink,
-        letterSpacing: -0.2,
       );
 
   /// Названия элементов списка и подкатегорий (H3).
@@ -68,12 +65,11 @@ abstract final class AppTextStyles {
         color: AppColors.inkSoft,
       );
 
-  /// Верхнерегистровые подзаголовки секций (NEW, EARLIER, URGENT).
+  /// Подписи секций (Новые, Ранее).
   static TextStyle get caption => GoogleFonts.plusJakartaSans(
-        fontSize: 11.0,
-        fontWeight: FontWeight.w700,
+        fontSize: 12.0,
+        fontWeight: FontWeight.w500,
         color: AppColors.inkSoft,
-        letterSpacing: 0.8,
       );
 
   /// Текст на кнопках действий.
@@ -93,7 +89,7 @@ abstract final class AppTextStyles {
   /// Жирное отображение стоимости в KGS.
   static TextStyle get price => GoogleFonts.plusJakartaSans(
         fontSize: 16.0,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: AppColors.ink,
       );
 }

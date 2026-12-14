@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: AppTextStyles.h1.copyWith(
                       color: AppColors.white,
                       fontSize: 38,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -143,8 +143,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Text(
                       'Все',
                       style: AppTextStyles.body.copyWith(
-                        color: AppColors.blue,
-                        fontWeight: FontWeight.w700,
+                        color: AppColors.green,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -156,7 +156,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   scrollDirection: Axis.horizontal,
                   itemCount: videos.length,
                   separatorBuilder: (_, __) =>
-                      const SizedBox(width: AppSizes.p10),
+                      const SizedBox(width: AppSizes.p12),
                   itemBuilder: (context, index) {
                     final donation = videos[index];
                     final video = MockData.feedVideos.firstWhere(
@@ -175,7 +175,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 'Личные данные',
                 style: AppTextStyles.h2.copyWith(fontSize: 20),
               ),
-              const SizedBox(height: AppSizes.p10),
+              const SizedBox(height: AppSizes.p12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
                 decoration: BoxDecoration(
@@ -357,7 +357,7 @@ class _ProfileStat extends StatelessWidget {
       height: 82,
       padding: const EdgeInsets.all(AppSizes.p12),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.kit : AppColors.card,
+        color: highlighted ? AppColors.greenTint : AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       ),
       child: Column(
@@ -433,7 +433,7 @@ class _ProfileVideoCard extends StatelessWidget {
                   AppSizes.p12,
                   AppSizes.p8,
                   AppSizes.p12,
-                  AppSizes.p10,
+                  AppSizes.p12,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,8 +498,8 @@ class _PersonalDataRow extends StatelessWidget {
               child: Text(
                 'Изменить',
                 style: AppTextStyles.body.copyWith(
-                  color: AppColors.blue,
-                  fontWeight: FontWeight.w700,
+                  color: AppColors.green,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

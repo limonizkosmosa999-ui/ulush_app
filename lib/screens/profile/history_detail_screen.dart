@@ -41,7 +41,7 @@ class HistoryDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSizes.p20),
               Text(item.title, style: AppTextStyles.h1.copyWith(fontSize: 25.0)),
-              const SizedBox(height: AppSizes.p6),
+              const SizedBox(height: AppSizes.p8),
               Text(item.dateAndStatus, style: AppTextStyles.bodySoft),
               const SizedBox(height: AppSizes.p16),
               Container(
@@ -100,7 +100,7 @@ class _DetailLine extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
       ],

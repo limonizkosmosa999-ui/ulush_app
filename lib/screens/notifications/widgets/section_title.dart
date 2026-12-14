@@ -23,7 +23,7 @@ class SectionTitle extends StatelessWidget {
         vertical: AppSizes.p8,
       ),
       child: Text(
-        title.toUpperCase(),
+        title,
         style: AppTextStyles.caption,
       ),
     );

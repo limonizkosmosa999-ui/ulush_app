@@ -7,6 +7,7 @@ import '../../models/feed_video_item.dart';
 import '../../screens/feed/widgets/receipt_bottom_sheet.dart';
 import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
+import '../../shared/widgets/verified_label.dart';
 
 class VideoReportDetailScreen extends StatefulWidget {
   final FeedVideoItem video;
@@ -54,7 +55,7 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSizes.p10),
+              const SizedBox(height: AppSizes.p12),
               _ReportNotice(description: video.description),
               const SizedBox(height: AppSizes.p16),
               ClipRRect(
@@ -84,8 +85,8 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
                         ),
                       ),
                       Positioned(
-                        right: AppSizes.p10,
-                        bottom: AppSizes.p10,
+                        right: AppSizes.p12,
+                        bottom: AppSizes.p12,
                         child: _DurationBadge(duration: video.duration),
                       ),
                     ],
@@ -107,12 +108,12 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: AppSizes.p14),
+              const SizedBox(height: AppSizes.p16),
               _ReceiptSummary(
                 amount: '${video.receiptAmount} сом',
                 onTap: () => ReceiptBottomSheet.show(context, video),
               ),
-              const SizedBox(height: AppSizes.p14),
+              const SizedBox(height: AppSizes.p16),
               _FoundationCard(foundationName: foundationName),
             ],
           ),
@@ -152,7 +153,7 @@ class _VideoReportDetailScreenState extends State<VideoReportDetailScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: AppSizes.p10),
+              const SizedBox(width: AppSizes.p12),
               SizedBox(
                 height: 62,
                 child: FilledButton(
@@ -231,9 +232,9 @@ class _ReportNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSizes.p14),
+      padding: const EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
-        color: AppColors.kit,
+        color: AppColors.greenTint,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       ),
       child: Row(
@@ -278,8 +279,8 @@ class _DurationBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.p10,
-        vertical: AppSizes.p6,
+        horizontal: AppSizes.p12,
+        vertical: AppSizes.p8,
       ),
       decoration: BoxDecoration(
         color: AppColors.background,
@@ -320,7 +321,7 @@ class _ReceiptSummary extends StatelessWidget {
               Expanded(child: Text('Закуплено на', style: AppTextStyles.body)),
               Text(
                 amount,
-                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -333,7 +334,7 @@ class _ReceiptSummary extends StatelessWidget {
               TextButton(
                 onPressed: onTap,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.blue,
+                  foregroundColor: AppColors.green,
                   padding: EdgeInsets.zero,
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -341,8 +342,8 @@ class _ReceiptSummary extends StatelessWidget {
                 child: Text(
                   'Открыть',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.blue,
-                    fontWeight: FontWeight.w700,
+                    color: AppColors.green,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -378,7 +379,7 @@ class _FoundationCard extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.white,
                 fontSize: 20,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -387,8 +388,8 @@ class _FoundationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Фонд «$foundationName»', style: AppTextStyles.h3),
-              Text(
-                '✓ Проверенный фонд',
+              VerifiedLabel(
+                'Проверенный фонд',
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.green,
                   fontSize: 13,

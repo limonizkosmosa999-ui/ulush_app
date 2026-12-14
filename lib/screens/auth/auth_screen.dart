@@ -81,7 +81,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppSizes.p6),
+                  const SizedBox(height: AppSizes.p8),
                   Text(
                     'Можно помогать без аккаунта',
                     textAlign: TextAlign.center,
@@ -106,10 +106,10 @@ class _AuthScreenState extends State<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: AppSizes.p10),
+                  const SizedBox(height: AppSizes.p12),
                   Center(
                     child: Image.asset(
-                      AppImages.ulushLogo,
+                      AppImages.splashLogo,
                       width: 88,
                       height: 88,
                       fit: BoxFit.contain,
@@ -151,10 +151,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: AppSizes.p20),
                   Text(
-                    isSignIn ? 'С возвращением!' : 'Создать аккаунт',
+                    isSignIn ? 'Вход' : 'Создать аккаунт',
                     style: AppTextStyles.h1.copyWith(fontSize: 25),
                   ),
-                  const SizedBox(height: AppSizes.p6),
+                  const SizedBox(height: AppSizes.p8),
                   Text(
                     isSignIn
                         ? 'Войдите, чтобы продолжить помогать.'
@@ -440,7 +440,7 @@ class _ModeTab extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.pillRadius),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSizes.p10),
+            padding: const EdgeInsets.symmetric(vertical: AppSizes.p12),
             child: Text(
               label,
               textAlign: TextAlign.center,

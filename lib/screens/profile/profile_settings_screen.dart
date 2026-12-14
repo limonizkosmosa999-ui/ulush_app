@@ -82,7 +82,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               'Приложение',
               style: AppTextStyles.h2.copyWith(fontSize: 19.0),
             ),
-            const SizedBox(height: AppSizes.p10),
+            const SizedBox(height: AppSizes.p12),
             _SettingsGroup(
               children: [
                 _SettingsAction(

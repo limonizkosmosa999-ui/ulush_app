@@ -65,7 +65,7 @@ class ReceiptBottomSheet extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.p10,
+                    horizontal: AppSizes.p12,
                     vertical: AppSizes.p4,
                   ),
                   decoration: BoxDecoration(
@@ -75,13 +75,12 @@ class ReceiptBottomSheet extends StatelessWidget {
                   child: Text(
                     'ЧЕК',
                     style: AppTextStyles.caption.copyWith(
-                      letterSpacing: 1.2,
                       color: AppColors.ink,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSizes.p10),
+                const SizedBox(width: AppSizes.p12),
                 Expanded(
                   child: Text(
                     video.reportTitle ?? video.tag,
@@ -90,7 +89,7 @@ class ReceiptBottomSheet extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSizes.p6),
+            const SizedBox(height: AppSizes.p8),
             Text(
               'Расходы проверены координатором Ulush',
               style: AppTextStyles.bodySoft.copyWith(fontSize: 13.0),
@@ -110,7 +109,7 @@ class ReceiptBottomSheet extends StatelessWidget {
                   ...video.receiptBreakdown.map((item) {
                     return Padding(
                       padding:
-                          const EdgeInsets.symmetric(vertical: AppSizes.p6),
+                          const EdgeInsets.symmetric(vertical: AppSizes.p8),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -125,7 +124,7 @@ class ReceiptBottomSheet extends StatelessWidget {
                           Text(
                             item.cost,
                             style: AppTextStyles.body.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontSize: 13.5,
                             ),
                           ),

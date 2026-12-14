@@ -50,17 +50,17 @@ class PaymentScreen extends StatelessWidget {
                   Row(
                     children: [
                       const AppBackButton(),
-                      const SizedBox(width: AppSizes.p14),
+                      const SizedBox(width: AppSizes.p16),
                       Text(
                         'Оплата',
                         style: AppTextStyles.h1.copyWith(
                           fontSize: 26,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSizes.p14),
+                  const SizedBox(height: AppSizes.p16),
                   Text(
                     fundraiser.title,
                     maxLines: 2,
@@ -72,7 +72,7 @@ class PaymentScreen extends StatelessWidget {
                     '${_formatAmount(amount)} сом',
                     style: AppTextStyles.h1.copyWith(
                       fontSize: 42,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: AppSizes.p20),
@@ -89,7 +89,7 @@ class PaymentScreen extends StatelessWidget {
                           'Отсканируйте QR-код',
                           style: AppTextStyles.h2,
                         ),
-                        const SizedBox(height: AppSizes.p6),
+                        const SizedBox(height: AppSizes.p8),
                         Text(
                           'Демо QR-код для проверки сценария оплаты. '
                           'Подключение банка добавит рабочий платёжный QR.',
@@ -130,12 +130,12 @@ class PaymentScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSizes.p14),
+                  const SizedBox(height: AppSizes.p16),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(AppSizes.p14),
+                    padding: const EdgeInsets.all(AppSizes.p16),
                     decoration: BoxDecoration(
-                      color: AppColors.kit,
+                      color: AppColors.greenTint,
                       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                     ),
                     child: Text(

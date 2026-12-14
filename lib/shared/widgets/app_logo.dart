@@ -9,7 +9,7 @@ class AppLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      AppImages.ulushLogo,
+      AppImages.splashLogo,
       width: size,
       height: size,
       fit: BoxFit.contain,

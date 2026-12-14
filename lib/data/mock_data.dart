@@ -353,7 +353,7 @@ abstract final class MockData {
       initial: 'Б',
       reportCount: 24,
       activeCampaignCount: 3,
-      colorValue: 0xFF0284C7,
+      colorValue: 0xFF1F7C54,
     ),
     FoundationItem(
       name: 'Кайрымдуулук',
@@ -374,7 +374,7 @@ abstract final class MockData {
       initial: 'С',
       reportCount: 12,
       activeCampaignCount: 2,
-      colorValue: 0xFF0284C7,
+      colorValue: 0xFF1F7C54,
     ),
   ];
 

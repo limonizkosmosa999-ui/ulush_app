@@ -78,7 +78,7 @@ class _VideoReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSizes.p14),
+      margin: const EdgeInsets.only(bottom: AppSizes.p16),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -114,15 +114,15 @@ class _VideoReportCard extends StatelessWidget {
                       ),
                     ),
                     Positioned(
-                      top: AppSizes.p10,
-                      right: AppSizes.p10,
+                      top: AppSizes.p12,
+                      right: AppSizes.p12,
                       child: _DurationBadge(duration: video.duration),
                     ),
                   ],
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSizes.p14),
+                padding: const EdgeInsets.all(AppSizes.p16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

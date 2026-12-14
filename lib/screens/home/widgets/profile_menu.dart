@@ -361,7 +361,7 @@ class _ProfileHeader extends StatelessWidget {
                   style: const TextStyle(
                     color: AppColors.white,
                     fontSize: 20.0,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -377,7 +377,7 @@ class _ProfileHeader extends StatelessWidget {
                     Text(
                       'Мой профиль',
                       style: AppTextStyles.body.copyWith(
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -407,7 +407,7 @@ class _FoundationMenuHeader extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p10),
+          padding: const EdgeInsets.all(AppSizes.p12),
           child: Row(
             children: [
               const CircleAvatar(
@@ -418,11 +418,11 @@ class _FoundationMenuHeader extends StatelessWidget {
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              const SizedBox(width: AppSizes.p10),
+              const SizedBox(width: AppSizes.p12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -434,7 +434,7 @@ class _FoundationMenuHeader extends StatelessWidget {
                     Text(
                       'Мой профиль',
                       style: AppTextStyles.body.copyWith(
-                        color: AppColors.blue,
+                        color: AppColors.green,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -469,7 +469,7 @@ class _ProfileMenuItem extends StatelessWidget {
     return SizedBox(
       height: 48.0,
       child: Material(
-        color: highlighted ? AppColors.kit : Colors.transparent,
+        color: highlighted ? AppColors.greenTint : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: InkWell(
           onTap: onTap,
@@ -491,7 +491,7 @@ class _ProfileMenuItem extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSizes.p14),
+                const SizedBox(width: AppSizes.p16),
                 Expanded(child: Text(label, style: AppTextStyles.body)),
                 if (trailingIcon) ...[
                   const SizedBox(width: AppSizes.p8),

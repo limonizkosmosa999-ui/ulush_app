@@ -76,7 +76,7 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
                   fundraiserCount: MockData.donations.length,
                 ),
               ),
-              const SizedBox(height: AppSizes.p14),
+              const SizedBox(height: AppSizes.p16),
               SizedBox(
                 height: 46,
                 child: ListView(
@@ -106,7 +106,7 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSizes.p14),
+              const SizedBox(height: AppSizes.p16),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
@@ -117,7 +117,7 @@ class _ProfileHistoryScreenState extends State<ProfileHistoryScreen> {
                   ),
                   itemCount: _visibleDonations.length,
                   separatorBuilder: (_, __) =>
-                      const SizedBox(height: AppSizes.p10),
+                      const SizedBox(height: AppSizes.p12),
                   itemBuilder: (context, index) {
                     final donation = _visibleDonations[index];
                     return _DonationCard(
@@ -177,10 +177,10 @@ class _DonationSummary extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSizes.p16,
-        vertical: AppSizes.p14,
+        vertical: AppSizes.p16,
       ),
       decoration: BoxDecoration(
-        color: AppColors.kit,
+        color: AppColors.greenTint,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius + 2),
       ),
       child: Row(
@@ -193,7 +193,7 @@ class _DonationSummary extends StatelessWidget {
                   amount,
                   style: AppTextStyles.h1.copyWith(
                     fontSize: 32,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text('всего пожертвовано', style: AppTextStyles.bodySoft),
@@ -207,7 +207,7 @@ class _DonationSummary extends StatelessWidget {
                 '$fundraiserCount',
                 style: AppTextStyles.h1.copyWith(
                   fontSize: 32,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text('сбора', style: AppTextStyles.bodySoft),
@@ -274,7 +274,7 @@ class _DonationCard extends StatelessWidget {
         ),
       DonationStatus.waitingForVideo => (
           'Фонд закупает · ждём видео',
-          AppColors.kit,
+          AppColors.greenTint,
           AppColors.ink,
           null,
         ),
@@ -293,7 +293,7 @@ class _DonationCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p10),
+          padding: const EdgeInsets.all(AppSizes.p12),
           child: Row(
             children: [
               ClipRRect(
@@ -316,13 +316,13 @@ class _DonationCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.h3.copyWith(
                         fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: AppSizes.p4),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p10,
+                        horizontal: AppSizes.p12,
                         vertical: AppSizes.p4,
                       ),
                       decoration: BoxDecoration(
@@ -348,7 +348,7 @@ class _DonationCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: AppTextStyles.bodySmall.copyWith(
                                 color: status.$3,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -364,7 +364,7 @@ class _DonationCard extends StatelessWidget {
                 textAlign: TextAlign.end,
                 style: AppTextStyles.h3.copyWith(
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

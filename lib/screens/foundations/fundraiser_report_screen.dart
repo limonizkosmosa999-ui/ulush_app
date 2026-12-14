@@ -192,7 +192,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSizes.p6),
+                const SizedBox(height: AppSizes.p8),
                 Text(
                   'После проверки отчёт можно будет опубликовать.',
                   textAlign: TextAlign.center,
@@ -228,9 +228,9 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
               ),
               const SizedBox(height: AppSizes.p16),
               Container(
-                padding: const EdgeInsets.all(AppSizes.p14),
+                padding: const EdgeInsets.all(AppSizes.p16),
                 decoration: BoxDecoration(
-                  color: AppColors.kit,
+                  color: AppColors.greenTint,
                   borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                 ),
                 child: Column(
@@ -263,7 +263,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
               Padding(
                 padding: const EdgeInsets.only(
                   top: AppSizes.p2,
-                  bottom: AppSizes.p14,
+                  bottom: AppSizes.p16,
                 ),
                 child: Text(
                   'Загрузите видео самостоятельно и вставьте ссылку.',
@@ -271,7 +271,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 ),
               ),
               _ReportField(
-                label: 'ПОТРАЧЕНО',
+                label: 'Потрачено',
                 child: TextField(
                   controller: _spentController,
                   keyboardType: TextInputType.number,
@@ -281,7 +281,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 ),
               ),
               _ReportField(
-                label: 'ЧЕКИ И НАКЛАДНЫЕ',
+                label: 'Чеки и накладные',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -303,7 +303,7 @@ class _FundraiserReportScreenState extends State<FundraiserReportScreen> {
                 ),
               ),
               _ReportField(
-                label: 'КОММЕНТАРИЙ',
+                label: 'Комментарий',
                 child: TextField(
                   controller: _commentController,
                   minLines: 2,
@@ -329,7 +329,7 @@ class FundraiserReportSummary extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: AppSizes.p10),
+          const SizedBox(height: AppSizes.p12),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.cardRadius),
             child: SizedBox(
@@ -338,7 +338,7 @@ class FundraiserReportSummary extends StatelessWidget {
               child: AppNetworkOrAssetImage(imagePath: fundraiser.imagePath),
             ),
           ),
-          const SizedBox(height: AppSizes.p10),
+          const SizedBox(height: AppSizes.p12),
           Text('Фонд: ${fundraiser.foundationName}'),
           Text('Кому помогаем: ${fundraiser.subtitle}'),
           Text('Цель: ${fundraiser.targetAmount} сом'),
@@ -365,19 +365,19 @@ class _ReportField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSizes.p14),
+      padding: const EdgeInsets.only(bottom: AppSizes.p16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppTextStyles.caption),
-          const SizedBox(height: AppSizes.p6),
+          const SizedBox(height: AppSizes.p8),
           DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.card,
               borderRadius: BorderRadius.circular(AppSizes.cardRadius),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.p14),
+              padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
               child: child,
             ),
           ),

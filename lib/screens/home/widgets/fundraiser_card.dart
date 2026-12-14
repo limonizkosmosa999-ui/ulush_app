@@ -4,6 +4,7 @@ import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../models/fundraiser.dart';
 import '../../../shared/widgets/app_network_or_asset_image.dart';
+import '../../../shared/widgets/verified_label.dart';
 import '../../fundraisers/fundraiser_detail_screen.dart';
 
 class FundraiserCard extends StatelessWidget {
@@ -27,7 +28,7 @@ class FundraiserCard extends StatelessWidget {
     return Padding(
       padding: margin ??
           const EdgeInsets.symmetric(horizontal: AppSizes.p20)
-              .copyWith(bottom: AppSizes.p10),
+              .copyWith(bottom: AppSizes.p12),
       child: Material(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -39,9 +40,9 @@ class FundraiserCard extends StatelessWidget {
             ),
           ),
           child: SizedBox(
-            height: showHomeActions ? 155.0 : 116.0,
+            height: showHomeActions ? 156.0 : 116.0,
             child: Padding(
-              padding: const EdgeInsets.all(AppSizes.p10),
+              padding: const EdgeInsets.all(AppSizes.p12),
               child: Row(
                 children: [
                   SizedBox(
@@ -62,11 +63,14 @@ class FundraiserCard extends StatelessWidget {
                           const Positioned(
                             left: 4,
                             bottom: 4,
-                            child: ColoredBox(
-                              color: AppColors.ink,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: AppColors.background,
+                                borderRadius: BorderRadius.all(Radius.circular(4)),
+                              ),
                               child: Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                child: Text('ДЕМО', style: TextStyle(color: AppColors.white, fontSize: 10)),
+                                child: Text('Демо', style: TextStyle(color: AppColors.inkSoft, fontSize: 10)),
                               ),
                             ),
                           ),
@@ -109,7 +113,7 @@ class FundraiserCard extends StatelessWidget {
                                         : Icons.favorite_border_rounded,
                                     size: 20,
                                     color: isFavorite
-                                        ? const Color(0xFFE45757)
+                                        ? AppColors.green
                                         : AppColors.inkSoft,
                                   ),
                                 ),
@@ -159,7 +163,7 @@ class FundraiserCard extends StatelessWidget {
                                     backgroundColor: AppColors.green,
                                     foregroundColor: AppColors.white,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSizes.p10,
+                                      horizontal: AppSizes.p12,
                                     ),
                                     minimumSize: Size.zero,
                                     tapTargetSize:
@@ -169,20 +173,20 @@ class FundraiserCard extends StatelessWidget {
                                     'Помочь',
                                     style: AppTextStyles.bodySmall.copyWith(
                                       color: AppColors.white,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: AppSizes.p6),
+                          const SizedBox(height: AppSizes.p8),
                         ],
                         ClipRRect(
                           borderRadius:
                               BorderRadius.circular(AppSizes.pillRadius),
                           child: SizedBox(
-                            height: 7.0,
+                            height: 8.0,
                             child: LinearProgressIndicator(
                               value: fundraiser.progressRatio,
                               backgroundColor: AppColors.line,
@@ -190,7 +194,7 @@ class FundraiserCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSizes.p6),
+                        const SizedBox(height: AppSizes.p8),
                         Row(
                           children: [
                             Expanded(
@@ -201,7 +205,7 @@ class FundraiserCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.bodySmall.copyWith(
                                   fontSize: 11.0,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -234,26 +238,14 @@ class _FoundationLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const Icon(
-          Icons.check_rounded,
-          color: AppColors.green,
-          size: 14.0,
-        ),
-        const SizedBox(width: 2.0),
-        Expanded(
-          child: Text(
-            'Фонд «${fundraiser.foundationName}»',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.green,
-              fontSize: 11.0,
-            ),
-          ),
-        ),
-      ],
+    return VerifiedLabel(
+      'Фонд «${fundraiser.foundationName}»',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyles.bodySmall.copyWith(
+        color: AppColors.green,
+        fontSize: 11.0,
+      ),
     );
   }
 }

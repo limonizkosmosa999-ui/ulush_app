@@ -82,9 +82,9 @@ class FeedVideoCard extends StatelessWidget {
 
                 // 3. Верхние бейджи (статус и хронометраж)
                 Positioned(
-                  top: AppSizes.p14,
-                  left: AppSizes.p14,
-                  right: AppSizes.p14,
+                  top: AppSizes.p16,
+                  left: AppSizes.p16,
+                  right: AppSizes.p16,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -93,7 +93,7 @@ class FeedVideoCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSizes.p12,
-                            vertical: AppSizes.p6,
+                            vertical: AppSizes.p8,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.white,
@@ -113,7 +113,7 @@ class FeedVideoCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 12.0,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.ink,
                             ),
                           ),
@@ -124,8 +124,8 @@ class FeedVideoCard extends StatelessWidget {
                       // Темная плашка длительности видео
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSizes.p10,
-                          vertical: AppSizes.p6,
+                          horizontal: AppSizes.p12,
+                          vertical: AppSizes.p8,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
@@ -195,9 +195,9 @@ class FeedVideoCard extends StatelessWidget {
 
                 // 5. Нижняя панель: автор, описание и квитанция чека
                 Positioned(
-                  bottom: AppSizes.p14,
-                  left: AppSizes.p14,
-                  right: AppSizes.p14,
+                  bottom: AppSizes.p16,
+                  left: AppSizes.p16,
+                  right: AppSizes.p16,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -223,7 +223,7 @@ class FeedVideoCard extends StatelessWidget {
                                     color: AppColors.ink,
                                   ),
                                 ),
-                                const SizedBox(width: AppSizes.p6),
+                                const SizedBox(width: AppSizes.p8),
                                 Text(
                                   video.authorName,
                                   style: AppTextStyles.bodySmall.copyWith(
@@ -234,7 +234,7 @@ class FeedVideoCard extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: AppSizes.p6),
+                            const SizedBox(height: AppSizes.p8),
 
                             // Описание видео-отчета
                             Text(
@@ -244,7 +244,7 @@ class FeedVideoCard extends StatelessWidget {
                               style: AppTextStyles.h3.copyWith(
                                 color: AppColors.white,
                                 fontSize: 15.0,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                                 height: 1.25,
                               ),
                             ),
@@ -288,7 +288,7 @@ class _ReceiptBadge extends StatelessWidget {
       child: Container(
         width: 68.0,
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.p6,
+          horizontal: AppSizes.p8,
           vertical: AppSizes.p8,
         ),
         decoration: BoxDecoration(
@@ -310,9 +310,8 @@ class _ReceiptBadge extends StatelessWidget {
               'RECEIPT',
               style: AppTextStyles.caption.copyWith(
                 fontSize: 9.0,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: AppColors.inkSoft.withValues(alpha: 0.8),
-                letterSpacing: 0.6,
               ),
             ),
             const SizedBox(height: AppSizes.p4),
@@ -344,14 +343,14 @@ class _ReceiptBadge extends StatelessWidget {
                 borderRadius: BorderRadius.circular(1.0),
               ),
             ),
-            const SizedBox(height: AppSizes.p6),
+            const SizedBox(height: AppSizes.p8),
 
             // Стоимость
             Text(
               amount,
               style: AppTextStyles.price.copyWith(
                 fontSize: 13.0,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: AppColors.ink,
               ),
             ),

@@ -28,8 +28,7 @@ class ImpactHeader extends StatelessWidget {
             'My Impact',
             style: AppTextStyles.h1.copyWith(
               fontSize: 28.0,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: AppSizes.p2),

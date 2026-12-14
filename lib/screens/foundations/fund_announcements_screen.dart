@@ -120,7 +120,7 @@ class _FundAnnouncementsScreenState extends State<FundAnnouncementsScreen> {
           SizedBox(width: AppSizes.p12),
           Expanded(
               child: Text('Объявления',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)))
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)))
         ]),
         const SizedBox(height: AppSizes.p20),
         StreamBuilder<List<Fundraiser>>(
@@ -172,14 +172,14 @@ class _FundAnnouncementsScreenState extends State<FundAnnouncementsScreen> {
         ),
         const SizedBox(height: AppSizes.p24),
         const Text('Мои объявления',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
         _FoundationAnnouncements(
           key: ValueKey(session.foundationId),
           foundationId: session.foundationId!,
         ),
         const SizedBox(height: AppSizes.p20),
         const Text('ДЕМО: примеры объявлений',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
         const Text('Примеры не отправлены и не сохранены в Supabase.'),
         const Card(
           child: ListTile(

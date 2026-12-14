@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_sizes.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/foundation_item.dart';
+import '../../shared/widgets/verified_label.dart';
 
 class FoundationCard extends StatelessWidget {
   final FoundationItem foundation;
@@ -19,7 +20,7 @@ class FoundationCard extends StatelessWidget {
     final activeCount = foundation.activeCampaignCount;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSizes.p10),
+      padding: const EdgeInsets.only(bottom: AppSizes.p12),
       child: Material(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -55,12 +56,12 @@ class FoundationCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.h3.copyWith(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: AppSizes.p2),
-                      Text(
-                        '✓ Проверенный · ${foundation.reportCount} '
+                      VerifiedLabel(
+                        'Проверенный · ${foundation.reportCount} '
                         '${_reportWord(foundation.reportCount)}',
                         style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.green,
@@ -79,7 +80,7 @@ class FoundationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSizes.p6),
+                const SizedBox(width: AppSizes.p8),
                 const Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.inkSoft,

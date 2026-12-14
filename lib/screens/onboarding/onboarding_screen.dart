@@ -77,21 +77,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _content = [
     (
       image: AppImages.kitFood,
-      eyebrow: 'ДОБРО ПО РУКЕ',
+      eyebrow: 'Добро по руке',
       title: 'Помощь начинается с тебя',
       description:
           'Находи сборы благотворительных фондов и узнавай, кому нужна поддержка.',
     ),
     (
       image: AppImages.kitSchool,
-      eyebrow: 'ВЫБИРАЙ СЕРДЦЕМ',
+      eyebrow: 'Выбирай сердцем',
       title: 'Каждый вклад важен',
       description:
           'Выбирай близкое тебе дело: еда, обучение, тепло и многое другое.',
     ),
     (
       image: AppImages.kitJoy,
-      eyebrow: 'ВМЕСТЕ МЫ СИЛЬНЕЕ',
+      eyebrow: 'Вместе мы сильнее',
       title: 'Добро объединяет',
       description:
           'Следи за сборами и узнавай больше о работе благотворительных фондов.',
@@ -157,7 +157,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: Text('ulush',
                               style: theme.textTheme.titleLarge?.copyWith(
                                 color: AppColors.green,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 fontSize: compact ? 18 : null,
                               ),
                               overflow: TextOverflow.ellipsis)),
@@ -191,22 +191,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             AspectRatio(
                               aspectRatio: compact ? 1.65 : 1.1,
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(32),
+                                borderRadius: BorderRadius.circular(20),
                                 child:
                                     Image.asset(item.image, fit: BoxFit.cover),
                               ),
                             ),
-                            SizedBox(height: compact ? 14 : 28),
+                            SizedBox(height: compact ? 16 : 28),
                             Text(item.eyebrow,
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   color: AppColors.green,
-                                  letterSpacing: 1.4,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 )),
-                            SizedBox(height: compact ? 6 : 10),
+                            SizedBox(height: compact ? 8 : 12),
                             Text(item.title,
                                 style: theme.textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w600,
                                   height: 1.12,
                                   fontSize: compact ? 24 : null,
                                 )),

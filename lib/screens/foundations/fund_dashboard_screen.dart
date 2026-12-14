@@ -192,7 +192,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSizes.p20,
-              AppSizes.p10,
+              AppSizes.p12,
               AppSizes.p20,
               100,
             ),
@@ -266,11 +266,11 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                       style: TextStyle(
                         color: AppColors.white,
                         fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSizes.p10),
+                  const SizedBox(width: AppSizes.p12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -317,7 +317,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                       onTap: () => _openFundPage(const FundPayoutsScreen()),
                     ),
                   ),
-                  const SizedBox(width: AppSizes.p10),
+                  const SizedBox(width: AppSizes.p12),
                   Expanded(
                     child: _FundStatCard(
                       value:
@@ -329,9 +329,9 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                 ],
               ),
               if (_unreportedCount > 0) ...[
-                const SizedBox(height: AppSizes.p14),
+                const SizedBox(height: AppSizes.p16),
                 Container(
-                  padding: const EdgeInsets.all(AppSizes.p14),
+                  padding: const EdgeInsets.all(AppSizes.p16),
                   decoration: BoxDecoration(
                     color: AppColors.card,
                     border: Border.all(color: AppColors.ink, width: 1.5),
@@ -344,24 +344,24 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                         children: [
                           const Icon(
                             Icons.circle,
-                            color: Color(0xFFE32636),
+                            color: Color(0xFFB42318),
                             size: 10,
                           ),
                           const SizedBox(width: AppSizes.p8),
                           Text(
-                            'НУЖЕН ОТЧЁТ',
+                            'Нужен отчёт',
                             style: AppTextStyles.caption.copyWith(
                               color: AppColors.ink,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSizes.p10),
+                      const SizedBox(height: AppSizes.p12),
                       Text(
                         '${firstReport.title} закрыт: 15 000 сом, доноры ждут видео',
                         style: AppTextStyles.h3,
                       ),
-                      const SizedBox(height: AppSizes.p10),
+                      const SizedBox(height: AppSizes.p12),
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
@@ -392,7 +392,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSizes.p10),
+              const SizedBox(height: AppSizes.p12),
               for (final campaign in _campaigns) ...[
                 _CampaignCard(
                   campaign: campaign,
@@ -401,12 +401,12 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                 ),
                 const SizedBox(height: AppSizes.p8),
               ],
-              const SizedBox(height: AppSizes.p10),
+              const SizedBox(height: AppSizes.p12),
               InkWell(
                 onTap: () => _openFundPage(const FundPayoutsScreen()),
                 borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                 child: Container(
-                  padding: const EdgeInsets.all(AppSizes.p14),
+                  padding: const EdgeInsets.all(AppSizes.p16),
                   decoration: BoxDecoration(
                     color: AppColors.card,
                     borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -417,7 +417,7 @@ class _FundDashboardScreenState extends State<FundDashboardScreen> {
                         Icons.account_balance_outlined,
                         color: AppColors.ink,
                       ),
-                      const SizedBox(width: AppSizes.p10),
+                      const SizedBox(width: AppSizes.p12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -523,13 +523,13 @@ class _FundStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: highlighted ? AppColors.kit : AppColors.card,
+      color: highlighted ? AppColors.greenTint : AppColors.card,
       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p14),
+          padding: const EdgeInsets.all(AppSizes.p16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -552,7 +552,7 @@ class _CampaignCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = campaign.needsReport ? AppColors.kit : AppColors.card;
+    final background = campaign.needsReport ? AppColors.greenTint : AppColors.card;
     return Material(
       color: background,
       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -560,7 +560,7 @@ class _CampaignCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p14),
+          padding: const EdgeInsets.all(AppSizes.p16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -583,7 +583,7 @@ class _CampaignCard extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSizes.p6),
+              const SizedBox(height: AppSizes.p8),
               Text(
                 campaign.details,
                 style: AppTextStyles.bodySmallSoft.copyWith(

@@ -42,7 +42,7 @@ class PaymentFailureScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTextStyles.h1.copyWith(
                     fontSize: 27,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: AppSizes.p8),

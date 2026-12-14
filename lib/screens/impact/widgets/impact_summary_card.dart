@@ -47,9 +47,8 @@ class ImpactSummaryCard extends StatelessWidget {
                           '${stats.peopleHelped}',
                           style: AppTextStyles.h1.copyWith(
                             fontSize: 52.0,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             height: 1.05,
-                            letterSpacing: -1.0,
                             color: AppColors.ink,
                           ),
                         ),
@@ -194,7 +193,7 @@ class _MetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.p10,
+        horizontal: AppSizes.p12,
         vertical: AppSizes.p12,
       ),
       decoration: BoxDecoration(
@@ -220,7 +219,7 @@ class _MetricTile extends StatelessWidget {
               maxLines: 1,
               style: AppTextStyles.h3.copyWith(
                 fontSize: 16.0,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 color: AppColors.ink,
               ),
             ),

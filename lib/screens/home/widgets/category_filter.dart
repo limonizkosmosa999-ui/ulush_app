@@ -28,7 +28,7 @@ class CategoryFilter extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: categories.length + 1,
         separatorBuilder: (context, index) =>
-            const SizedBox(width: AppSizes.p6),
+            const SizedBox(width: AppSizes.p8),
         itemBuilder: (context, index) {
           final isAll = index == 0;
           final category = isAll ? null : categories[index - 1];

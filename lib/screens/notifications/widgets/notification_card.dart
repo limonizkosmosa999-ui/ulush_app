@@ -8,7 +8,7 @@ import '../../../shared/widgets/app_network_or_asset_image.dart';
 /// Карточка уведомления из второго макета (Notifications).
 ///
 /// Поддерживает 3 стиля:
-/// 1. Baby-blue ([AppColors.kit]) с кнопкой «Watch video» для главного отчета.
+/// 1. Baby-blue ([AppColors.greenTint]) с кнопкой «Watch video» для главного отчета.
 /// 2. Бежевый контейнер ([AppColors.card]) для остальных свежих уведомлений.
 /// 3. Белый контейнер с тонкой рамкой ([AppColors.line]) для секции EARLIER.
 class NotificationCard extends StatelessWidget {
@@ -35,7 +35,7 @@ class NotificationCard extends StatelessWidget {
     final Border? border;
 
     if (item.isHighlighted) {
-      backgroundColor = AppColors.kit;
+      backgroundColor = AppColors.greenTint;
       border = null;
     } else if (item.isEarlierStyle) {
       backgroundColor = AppColors.white;
@@ -48,9 +48,9 @@ class NotificationCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(
         horizontal: AppSizes.p16,
-        vertical: AppSizes.p6,
+        vertical: AppSizes.p8,
       ),
-      padding: const EdgeInsets.all(AppSizes.p14),
+      padding: const EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -84,7 +84,7 @@ class NotificationCard extends StatelessWidget {
                         item.title,
                         style: AppTextStyles.h3.copyWith(
                           fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -103,14 +103,14 @@ class NotificationCard extends StatelessWidget {
 
                 // Зеленая кнопка «Watch video» для карточки видеоотчета
                 if (item.hasVideoAction) ...[
-                  const SizedBox(height: AppSizes.p10),
+                  const SizedBox(height: AppSizes.p12),
                   GestureDetector(
                     onTap: onWatchVideo,
                     behavior: HitTestBehavior.opaque,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.p14,
-                        vertical: AppSizes.p6,
+                        horizontal: AppSizes.p16,
+                        vertical: AppSizes.p8,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.green,
@@ -130,7 +130,7 @@ class NotificationCard extends StatelessWidget {
                             item.videoActionText,
                             style: AppTextStyles.button.copyWith(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -155,7 +155,7 @@ class NotificationCard extends StatelessWidget {
               padding: EdgeInsets.zero,
               icon: const Icon(
                 Icons.check_circle_outline_rounded,
-                color: AppColors.blue,
+                color: AppColors.green,
                 size: AppSizes.iconLarge,
               ),
             ),

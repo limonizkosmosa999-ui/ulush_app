@@ -90,7 +90,7 @@ class _HomeHeaderState extends State<HomeHeader> {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSizes.p16,
-        vertical: AppSizes.p10,
+        vertical: AppSizes.p12,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -125,7 +125,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                             borderRadius:
                                 BorderRadius.circular(AppSizes.cardRadius),
                             borderSide: const BorderSide(
-                              color: AppColors.blue,
+                              color: AppColors.green,
                               width: 1.5,
                             ),
                           ),
@@ -133,7 +133,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                             borderRadius:
                                 BorderRadius.circular(AppSizes.cardRadius),
                             borderSide: const BorderSide(
-                              color: AppColors.blue,
+                              color: AppColors.green,
                               width: 1.5,
                             ),
                           ),
@@ -214,7 +214,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                                 width: 9.0,
                                 height: 9.0,
                                 decoration: BoxDecoration(
-                                  color: AppColors.blue,
+                                  color: AppColors.green,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: AppColors.card,

@@ -56,7 +56,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                 textAlign: TextAlign.center,
                 style: AppTextStyles.h1.copyWith(
                   fontSize: 28.0,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: AppSizes.p12),
@@ -181,7 +181,7 @@ class _ReceiptCard extends StatelessWidget {
                 TextButton(
                   onPressed: onDownload,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.blue,
+                    foregroundColor: AppColors.green,
                     padding: EdgeInsets.zero,
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -189,7 +189,7 @@ class _ReceiptCard extends StatelessWidget {
                   child: Text(
                     'Скачать',
                     style: AppTextStyles.h3.copyWith(
-                      color: AppColors.blue,
+                      color: AppColors.green,
                       fontSize: 14.0,
                     ),
                   ),

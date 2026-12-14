@@ -37,7 +37,7 @@ class PillChip extends StatelessWidget {
     this.borderColor,
     this.padding = const EdgeInsets.symmetric(
       horizontal: AppSizes.p12,
-      vertical: AppSizes.p6,
+      vertical: AppSizes.p8,
     ),
     this.onTap,
   });
@@ -62,7 +62,7 @@ class PillChip extends StatelessWidget {
               size: AppSizes.iconMedium,
               color: textColor,
             ),
-            const SizedBox(width: AppSizes.p6),
+            const SizedBox(width: AppSizes.p8),
           ],
           Text(
             label,

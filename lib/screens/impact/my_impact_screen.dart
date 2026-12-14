@@ -48,7 +48,7 @@ class MyImpactScreen extends StatelessWidget {
                   'Active orders',
                   style: AppTextStyles.h2.copyWith(
                     fontSize: 18.0,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -92,7 +92,7 @@ class MyImpactScreen extends StatelessWidget {
                   'History',
                   style: AppTextStyles.h2.copyWith(
                     fontSize: 18.0,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

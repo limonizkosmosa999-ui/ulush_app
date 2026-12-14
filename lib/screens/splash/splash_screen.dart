@@ -62,8 +62,7 @@ class _SplashScreenState extends State<SplashScreen>
         text: 'ulush',
         style: GoogleFonts.plusJakartaSans(
           fontSize: 42,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
+          fontWeight: FontWeight.w600,
           height: 1.05,
         ),
       ),
@@ -76,7 +75,6 @@ class _SplashScreenState extends State<SplashScreen>
         style: GoogleFonts.plusJakartaSans(
           fontSize: 8.5,
           fontWeight: FontWeight.w600,
-          letterSpacing: 0.9,
           height: 1.2,
         ),
       ),
@@ -257,9 +255,8 @@ class _SplashScreenState extends State<SplashScreen>
                             'ulush',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 42,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: _brandColor,
-                              letterSpacing: -0.5,
                               height: 1.05,
                             ),
                           ),
@@ -270,7 +267,6 @@ class _SplashScreenState extends State<SplashScreen>
                               fontSize: 8.5,
                               fontWeight: FontWeight.w600,
                               color: _brandColor,
-                              letterSpacing: 0.9,
                               height: 1.2,
                             ),
                           ),

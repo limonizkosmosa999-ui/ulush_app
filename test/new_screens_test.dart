@@ -64,7 +64,11 @@ void main() {
     expect(find.text('Продукты для д/д №2'), findsOneWidget);
     expect(find.text('Школьные принадлежности'), findsOneWidget);
     expect(find.text('Операция для Гульсары'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Тёплая зима'), 200,
+        scrollable: find.byType(Scrollable).last);
     expect(find.text('Тёплая зима'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Продукты для д/д №2'), -200,
+        scrollable: find.byType(Scrollable).last);
 
     await tester.tap(find.text('Продукты для д/д №2'));
     await tester.pumpAndSettle();

@@ -11,6 +11,7 @@ import '../../shared/widgets/adaptive_container.dart';
 import '../../shared/widgets/app_back_button.dart';
 import '../home/widgets/fundraiser_card.dart';
 import 'foundation_card.dart';
+import '../../shared/widgets/verified_label.dart';
 
 class FoundationsScreen extends StatefulWidget {
   const FoundationsScreen({super.key});
@@ -56,7 +57,7 @@ class _FoundationsScreenState extends State<FoundationsScreen> {
                   AppSizes.p20,
                   AppSizes.p12,
                   AppSizes.p20,
-                  AppSizes.p10,
+                  AppSizes.p12,
                 ),
                 child: Row(
                   children: [
@@ -304,11 +305,11 @@ class FoundationDetailScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '✓ Проверенный фонд',
+                          VerifiedLabel(
+                            'Проверенный фонд',
                             style: AppTextStyles.body.copyWith(
                               color: AppColors.green,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
@@ -328,7 +329,7 @@ class FoundationDetailScreen extends StatelessWidget {
                 AppSizes.p20,
                 AppSizes.p20,
                 AppSizes.p20,
-                AppSizes.p10,
+                AppSizes.p12,
               ),
               child: Text(
                 'Сборы фонда',

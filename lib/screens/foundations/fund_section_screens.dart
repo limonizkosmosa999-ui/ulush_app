@@ -13,6 +13,7 @@ import '../../shared/widgets/adaptive_container.dart';
 import '../auth/auth_screen.dart';
 import 'fundraiser_form_screen.dart';
 import 'fundraiser_report_screen.dart';
+import '../../shared/widgets/verified_label.dart';
 
 class FundProfileScreen extends StatefulWidget {
   const FundProfileScreen({super.key});
@@ -90,7 +91,7 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
                       style: TextStyle(
                         color: AppColors.white,
                         fontSize: 42,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -101,25 +102,25 @@ class _FundProfileScreenState extends State<FundProfileScreen> {
                   textAlign: TextAlign.center,
                   style: AppTextStyles.h1.copyWith(fontSize: 26),
                 ),
-                const SizedBox(height: AppSizes.p6),
+                const SizedBox(height: AppSizes.p8),
                 Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSizes.p12,
-                      vertical: AppSizes.p6,
+                      vertical: AppSizes.p8,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.kit,
+                      color: AppColors.greenTint,
                       borderRadius: BorderRadius.circular(AppSizes.pillRadius),
                     ),
-                    child: Text(
-                      '✓ Проверен командой Ulush',
+                    child: VerifiedLabel(
+                      'Проверен командой Ulush',
                       style:
                           AppTextStyles.body.copyWith(color: AppColors.green),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSizes.p10),
+                const SizedBox(height: AppSizes.p12),
                 Text(
                   'Помогаем детским домам Чуйской области с 2019 года: питание, одежда, школа.',
                   textAlign: TextAlign.center,
@@ -327,7 +328,7 @@ class _FundCampaignsScreenState extends State<FundCampaignsScreen> {
                         ? () => _uploadReport(campaign)
                         : null,
                   ),
-                  const SizedBox(height: AppSizes.p10),
+                  const SizedBox(height: AppSizes.p12),
                 ],
               ],
             )),
@@ -372,11 +373,11 @@ class _FundReportsScreenState extends State<FundReportsScreen> {
                 const SizedBox(height: AppSizes.p20),
                 const Text('ДЕМО: примеры ниже не относятся к вашему фонду.'),
                 const SizedBox(height: AppSizes.p12),
-                Text('ЖДУТ ОТЧЁТА', style: AppTextStyles.caption),
+                Text('Ждут отчёта', style: AppTextStyles.caption),
                 const SizedBox(height: AppSizes.p8),
                 _WaitingReportCard(onUpload: _uploadReport),
                 const SizedBox(height: AppSizes.p24),
-                Text('ОПУБЛИКОВАНЫ', style: AppTextStyles.caption),
+                Text('Опубликованы', style: AppTextStyles.caption),
                 const SizedBox(height: AppSizes.p8),
                 const _PublishedReportTile(
                   image: AppImages.kitJoy,
@@ -477,7 +478,7 @@ class _RealFundReportListState extends State<_RealFundReportList> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('РЕАЛЬНЫЕ СБОРЫ', style: AppTextStyles.caption),
+                Text('Реальные сборы', style: AppTextStyles.caption),
                 for (final campaign in campaigns.data!)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -602,7 +603,7 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSizes.p20),
                   decoration: BoxDecoration(
-                    color: AppColors.kit,
+                    color: AppColors.greenTint,
                     borderRadius: BorderRadius.circular(AppSizes.cardRadius),
                   ),
                   child: Column(
@@ -621,20 +622,20 @@ class _FundPayoutsScreenState extends State<FundPayoutsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSizes.p10),
+                const SizedBox(height: AppSizes.p12),
                 const Row(
                   children: [
                     Expanded(
                       child: _FundMetric(value: '15 000', label: 'ждёт отчёта'),
                     ),
-                    SizedBox(width: AppSizes.p10),
+                    SizedBox(width: AppSizes.p12),
                     Expanded(
                       child: _FundMetric(
                           value: '142 000', label: 'выплачено всего'),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSizes.p10),
+                const SizedBox(height: AppSizes.p12),
                 _BankAccountCard(
                   title: _bankAccount,
                   subtitle: 'Счёт для выплат',
@@ -707,7 +708,7 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
               children: [
                 const FundPageHeader(title: 'Настройки фонда'),
                 const SizedBox(height: AppSizes.p20),
-                Text('УВЕДОМЛЕНИЯ', style: AppTextStyles.caption),
+                Text('Уведомления', style: AppTextStyles.caption),
                 const SizedBox(height: AppSizes.p8),
                 _FundSettingsGroup(
                   children: [
@@ -734,7 +735,7 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSizes.p20),
-                Text('АККАУНТ', style: AppTextStyles.caption),
+                Text('Аккаунт', style: AppTextStyles.caption),
                 const SizedBox(height: AppSizes.p8),
                 _FundSettingsGroup(
                   children: [
@@ -769,7 +770,7 @@ class _FundSettingsScreenState extends State<FundSettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSizes.p20),
-                Text('ПОДДЕРЖКА', style: AppTextStyles.caption),
+                Text('Поддержка', style: AppTextStyles.caption),
                 const SizedBox(height: AppSizes.p8),
                 _FundSettingsGroup(
                   children: [
@@ -953,7 +954,7 @@ class _FundMetric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSizes.p12),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.kit : AppColors.card,
+        color: highlighted ? AppColors.greenTint : AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       ),
       child: Column(
@@ -982,7 +983,7 @@ class _FundPanel extends StatelessWidget {
       color: AppColors.card,
       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.p14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
         child: Column(children: children),
       ),
     );
@@ -1053,7 +1054,7 @@ class _DocumentStatus extends StatelessWidget {
                 status,
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.green,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -1090,7 +1091,7 @@ class _BankAccountCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.p14),
+          padding: const EdgeInsets.all(AppSizes.p16),
           child: Row(
             children: [
               Icon(Icons.account_balance_outlined, color: foreground),
@@ -1116,7 +1117,7 @@ class _BankAccountCard extends StatelessWidget {
                 Text(
                   'Изменить',
                   style: AppTextStyles.body.copyWith(
-                    color: AppColors.blue,
+                    color: AppColors.green,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1219,12 +1220,12 @@ class _CampaignTile extends StatelessWidget {
                   errorBuilder: (context, error, stackTrace) => Container(
                     width: 64,
                     height: 64,
-                    color: AppColors.kit,
+                    color: AppColors.greenTint,
                     child: const Icon(Icons.volunteer_activism_outlined),
                   ),
                 ),
               ),
-              const SizedBox(width: AppSizes.p10),
+              const SizedBox(width: AppSizes.p12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1234,7 +1235,7 @@ class _CampaignTile extends StatelessWidget {
                       Text(
                         campaign.amount,
                         style: AppTextStyles.body.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     if (campaign.progress > 0) ...[
@@ -1338,7 +1339,7 @@ class _WaitingReportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSizes.p14),
+      padding: const EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
         color: AppColors.card,
         border: Border.all(color: AppColors.ink, width: 1.5),
@@ -1358,7 +1359,7 @@ class _WaitingReportCard extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-              const SizedBox(width: AppSizes.p10),
+              const SizedBox(width: AppSizes.p12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1376,7 +1377,7 @@ class _WaitingReportCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.p10),
+          const SizedBox(height: AppSizes.p12),
           SizedBox(
             width: double.infinity,
             child: FilledButton(
@@ -1410,7 +1411,7 @@ class _PublishedReportTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSizes.p10),
+      padding: const EdgeInsets.all(AppSizes.p12),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -1436,7 +1437,7 @@ class _PublishedReportTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: AppSizes.p10),
+          const SizedBox(width: AppSizes.p12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1447,7 +1448,7 @@ class _PublishedReportTile extends StatelessWidget {
                   donors,
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.green,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1475,7 +1476,7 @@ class _PayoutHistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSizes.p14),
+      padding: const EdgeInsets.all(AppSizes.p16),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(AppSizes.cardRadius),
@@ -1515,7 +1516,7 @@ class _FundSettingsGroup extends StatelessWidget {
       color: AppColors.card,
       borderRadius: BorderRadius.circular(AppSizes.cardRadius),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.p14),
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
         child: Column(children: children),
       ),
     );

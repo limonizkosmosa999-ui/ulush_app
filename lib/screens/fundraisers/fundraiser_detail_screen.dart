@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../shared/widgets/verified_label.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -160,8 +161,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                         fundraiser.title,
                         style: AppTextStyles.h1.copyWith(
                           fontSize: 21.0,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: AppSizes.p2),
@@ -174,7 +174,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                       const SizedBox(height: AppSizes.p12),
                       _buildProgress(fundraiser),
                       if (!fundraiser.isDemo) ...[
-                        const SizedBox(height: AppSizes.p6),
+                        const SizedBox(height: AppSizes.p8),
                         Text(
                           _progressConnectionError
                               ? 'Не удалось обновить данные сбора. Обновите страницу.'
@@ -288,7 +288,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSizes.p12,
-        vertical: AppSizes.p10,
+        vertical: AppSizes.p12,
       ),
       decoration: BoxDecoration(
         color: AppColors.card,
@@ -304,7 +304,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
               style: AppTextStyles.h3.copyWith(color: AppColors.white),
             ),
           ),
-          const SizedBox(width: AppSizes.p10),
+          const SizedBox(width: AppSizes.p12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -314,8 +314,8 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                   style: AppTextStyles.h3.copyWith(fontSize: 13.0),
                 ),
                 const SizedBox(height: AppSizes.p2),
-                Text(
-                  '✓ Проверенный фонд · '
+                VerifiedLabel(
+                  'Проверенный фонд · '
                   '${_formatReportCount(fundraiser.reportCount)}',
                   style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.green,
@@ -344,7 +344,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
             ),
           ),
         ),
-        const SizedBox(height: AppSizes.p6),
+        const SizedBox(height: AppSizes.p8),
         Wrap(
           spacing: AppSizes.p8,
           runSpacing: AppSizes.p4,
@@ -371,15 +371,15 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
         vertical: AppSizes.p4,
       ),
       decoration: BoxDecoration(
-        color: AppColors.kit,
+        color: AppColors.greenTint,
         borderRadius: BorderRadius.circular(AppSizes.smallRadius + 4),
       ),
       child: Column(
         children: [
           for (var index = 0; index < fundraiser.budget.length; index++) ...[
-            if (index > 0) const Divider(height: 1.0, color: Color(0xFFCCE4F1)),
+            if (index > 0) const Divider(height: 1.0, color: AppColors.line),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSizes.p10),
+              padding: const EdgeInsets.symmetric(vertical: AppSizes.p12),
               child: Row(
                 children: [
                   Expanded(
@@ -418,11 +418,11 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                     '${index + 1}',
                     style: AppTextStyles.bodySmall.copyWith(
                       color: index == 0 ? AppColors.white : AppColors.ink,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSizes.p10),
+                const SizedBox(width: AppSizes.p12),
                 Expanded(
                   child: Text(
                     fundraiser.nextSteps[index],
@@ -430,7 +430,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                       fontSize: 12.5,
                       color: index == 0 ? AppColors.ink : AppColors.inkSoft,
                       fontWeight:
-                          index == 0 ? FontWeight.w700 : FontWeight.w500,
+                          index == 0 ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -449,7 +449,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
           AppSizes.p16,
           AppSizes.p8,
           AppSizes.p16,
-          AppSizes.p10,
+          AppSizes.p12,
         ),
         decoration: const BoxDecoration(
           color: AppColors.background,
@@ -502,7 +502,7 @@ class _FundraiserDetailScreenState extends State<FundraiserDetailScreen> {
                   'Помочь ${_formatAmount(_amount)} сом',
                   style: AppTextStyles.button.copyWith(
                     fontSize: 15.0,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -684,7 +684,7 @@ class _AmountOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.kit,
+      color: AppColors.greenTint,
       borderRadius: BorderRadius.circular(AppSizes.smallRadius),
       child: InkWell(
         onTap: onTap,
@@ -694,7 +694,7 @@ class _AmountOption extends StatelessWidget {
           height: 36.0,
           decoration: BoxDecoration(
             border: Border.all(
-              color: selected ? AppColors.blue : Colors.transparent,
+              color: selected ? AppColors.green : Colors.transparent,
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(AppSizes.smallRadius),
