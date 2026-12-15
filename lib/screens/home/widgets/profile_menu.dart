@@ -12,6 +12,7 @@ import '../../foundations/fund_announcements_screen.dart';
 import '../../foundations/foundations_screen.dart';
 import '../../profile/profile_history_screen.dart';
 import '../../profile/profile_screen.dart';
+import '../../support/support_ulush_screen.dart';
 
 /// Всплывающее меню профиля и переходы из него.
 abstract final class ProfileMenu {
@@ -42,9 +43,13 @@ abstract final class ProfileMenu {
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: 360.0,
+                  // Меню тянется до низа экрана.
+                  minHeight: mediaQuery.size.height -
+                      mediaQuery.padding.vertical -
+                      78.0,
                   maxHeight: mediaQuery.size.height -
                       mediaQuery.padding.vertical -
-                      88.0,
+                      78.0,
                 ),
                 child: Container(
                   decoration: BoxDecoration(
@@ -53,132 +58,149 @@ abstract final class ProfileMenu {
                         BorderRadius.circular(AppSizes.cardRadius + 8),
                   ),
                   padding: const EdgeInsets.all(AppSizes.p12),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isFoundationAccount) ...[
-                          _FoundationMenuHeader(
-                            name: session?.name,
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'fund_profile'),
-                          ),
-                          const SizedBox(height: AppSizes.p8),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.favorite_border_rounded),
-                            label: 'Мои пожертвования',
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'donations',
-                            ),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.people_outline_rounded),
-                            label: 'Фонды',
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'fundraisers',
-                            ),
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSizes.p8,
-                              vertical: AppSizes.p4,
-                            ),
-                            child: Divider(
-                              height: AppSizes.p8,
-                              color: AppColors.line,
-                            ),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(
-                              Icons.account_balance_outlined,
-                            ),
-                            label: 'Кабинет фонда',
-                            highlighted: true,
-                            trailingIcon: true,
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'fund_dashboard',
-                            ),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.add_rounded),
-                            label: 'Создать сбор',
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'create_fundraiser',
-                            ),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.campaign_outlined),
-                            label: 'Объявления',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'announcements'),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.fact_check_outlined),
-                            label: 'Отчёты',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'reports'),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.payments_outlined),
-                            label: 'Выплаты',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'payouts'),
-                          ),
-                        ] else ...[
-                          _ProfileHeader(
-                            name: session?.name,
-                            onTap: () => Navigator.pop(
-                              dialogContext,
-                              'profile',
-                            ),
-                          ),
-                          const SizedBox(height: AppSizes.p8),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.favorite_border_rounded),
-                            label: 'Мои пожертвования',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'donations'),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.flag_outlined),
-                            label: 'Фонды',
-                            onTap: () =>
-                                Navigator.pop(dialogContext, 'fundraisers'),
-                          ),
-                          _ProfileMenuItem(
-                            leading: const Icon(Icons.account_balance_outlined),
-                            label: 'Подать заявку от фонда',
-                            onTap: () => Navigator.pop(
-                                dialogContext, 'fund_application'),
-                          ),
-                        ],
-                        const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSizes.p8,
-                            vertical: AppSizes.p4,
-                          ),
-                          child: Divider(
-                            height: AppSizes.p8,
-                            color: AppColors.line,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isFoundationAccount) ...[
+                                _FoundationMenuHeader(
+                                  name: session?.name,
+                                  onTap: () => Navigator.pop(
+                                      dialogContext, 'fund_profile'),
+                                ),
+                                const SizedBox(height: AppSizes.p8),
+                                _ProfileMenuItem(
+                                  leading:
+                                      const Icon(Icons.favorite_border_rounded),
+                                  label: 'Мои пожертвования',
+                                  onTap: () => Navigator.pop(
+                                    dialogContext,
+                                    'donations',
+                                  ),
+                                ),
+                                _ProfileMenuItem(
+                                  leading:
+                                      const Icon(Icons.people_outline_rounded),
+                                  label: 'Фонды',
+                                  onTap: () => Navigator.pop(
+                                    dialogContext,
+                                    'fundraisers',
+                                  ),
+                                ),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: AppSizes.p8,
+                                    vertical: AppSizes.p4,
+                                  ),
+                                  child: Divider(
+                                    height: AppSizes.p8,
+                                    color: AppColors.line,
+                                  ),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(
+                                    Icons.account_balance_outlined,
+                                  ),
+                                  label: 'Кабинет фонда',
+                                  highlighted: true,
+                                  trailingIcon: true,
+                                  onTap: () => Navigator.pop(
+                                    dialogContext,
+                                    'fund_dashboard',
+                                  ),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(Icons.add_rounded),
+                                  label: 'Создать сбор',
+                                  onTap: () => Navigator.pop(
+                                    dialogContext,
+                                    'create_fundraiser',
+                                  ),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(Icons.campaign_outlined),
+                                  label: 'Объявления',
+                                  onTap: () => Navigator.pop(
+                                      dialogContext, 'announcements'),
+                                ),
+                                _ProfileMenuItem(
+                                  leading:
+                                      const Icon(Icons.fact_check_outlined),
+                                  label: 'Отчёты',
+                                  onTap: () =>
+                                      Navigator.pop(dialogContext, 'reports'),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(Icons.payments_outlined),
+                                  label: 'Выплаты',
+                                  onTap: () =>
+                                      Navigator.pop(dialogContext, 'payouts'),
+                                ),
+                              ] else ...[
+                                _ProfileHeader(
+                                  name: session?.name,
+                                  onTap: () => Navigator.pop(
+                                    dialogContext,
+                                    'profile',
+                                  ),
+                                ),
+                                const SizedBox(height: AppSizes.p8),
+                                _ProfileMenuItem(
+                                  leading:
+                                      const Icon(Icons.favorite_border_rounded),
+                                  label: 'Мои пожертвования',
+                                  onTap: () =>
+                                      Navigator.pop(dialogContext, 'donations'),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(Icons.flag_outlined),
+                                  label: 'Фонды',
+                                  onTap: () => Navigator.pop(
+                                      dialogContext, 'fundraisers'),
+                                ),
+                                _ProfileMenuItem(
+                                  leading: const Icon(
+                                      Icons.account_balance_outlined),
+                                  label: 'Подать заявку от фонда',
+                                  onTap: () => Navigator.pop(
+                                      dialogContext, 'fund_application'),
+                                ),
+                              ],
+                              const Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSizes.p8,
+                                  vertical: AppSizes.p4,
+                                ),
+                                child: Divider(
+                                  height: AppSizes.p8,
+                                  color: AppColors.line,
+                                ),
+                              ),
+                              _ProfileMenuItem(
+                                leading: const Icon(
+                                    Icons.chat_bubble_outline_rounded),
+                                label: 'Связаться с нами',
+                                onTap: () =>
+                                    Navigator.pop(dialogContext, 'contact'),
+                              ),
+                              _ProfileMenuItem(
+                                leading: const Icon(Icons.share_outlined),
+                                label: 'Наши соцсети',
+                                onTap: () =>
+                                    Navigator.pop(dialogContext, 'socials'),
+                              ),
+                            ],
                           ),
                         ),
-                        _ProfileMenuItem(
-                          leading:
-                              const Icon(Icons.chat_bubble_outline_rounded),
-                          label: 'Связаться с нами',
-                          onTap: () => Navigator.pop(dialogContext, 'contact'),
-                        ),
-                        _ProfileMenuItem(
-                          leading: const Icon(Icons.share_outlined),
-                          label: 'Наши соцсети',
-                          onTap: () => Navigator.pop(dialogContext, 'socials'),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: AppSizes.p8),
+                      _SupportUlushCard(
+                        onTap: () => Navigator.pop(dialogContext, 'support'),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -263,6 +285,13 @@ abstract final class ProfileMenu {
         await Navigator.of(context).push(
           MaterialPageRoute<String>(
             builder: (_) => const FundraiserFormScreen(),
+          ),
+        );
+        return;
+      case 'support':
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const SupportUlushScreen(),
           ),
         );
         return;
@@ -496,15 +525,53 @@ class _ProfileMenuItem extends StatelessWidget {
                 if (trailingIcon) ...[
                   const SizedBox(width: AppSizes.p8),
                   const IconTheme(
-                      data: IconThemeData(
-                        color: AppColors.ink,
-                        size: AppSizes.iconLarge,
-                      ),
-                      child: Icon(Icons.chevron_right_rounded),
+                    data: IconThemeData(
+                      color: AppColors.ink,
+                      size: AppSizes.iconLarge,
                     ),
+                    child: Icon(Icons.chevron_right_rounded),
+                  ),
                 ],
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SupportUlushCard extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _SupportUlushCard({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.greenTint,
+      borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.p12),
+          child: Row(
+            children: [
+              const Icon(Icons.volunteer_activism_outlined,
+                  color: AppColors.green),
+              const SizedBox(width: AppSizes.p12),
+              Expanded(
+                child: Text(
+                  'Поддержать Ulush',
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.green,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.green),
+            ],
           ),
         ),
       ),
