@@ -38,6 +38,18 @@ void main() {
     expect(find.text('Пароль изменён.'), findsOneWidget);
   });
 
+  testWidgets('failed email link leads to sign-in', (tester) async {
+    await tester.pumpWidget(UlushApp(
+      authService: FakeAuthService(),
+      fundraiserService: FakeFundraiserService(),
+      callbackError: 'Ошибка ссылки',
+    ));
+    expect(find.text('Ошибка ссылки'), findsOneWidget);
+    await tester.tap(find.text('Войти'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AuthScreen), findsOneWidget);
+  });
+
   testWidgets('recovery displays update failures', (tester) async {
     final auth = FakeAuthService()..failPasswordUpdate = true;
     await tester.pumpWidget(UlushApp(

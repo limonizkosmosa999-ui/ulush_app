@@ -35,8 +35,7 @@ class SupportUlushScreen extends StatelessWidget {
       ),
       children: [
         Text(
-          'Ulush не берёт комиссию с ваших пожертвований фондам. '
-          'Чтобы платформа работала, мы принимаем добровольную поддержку.',
+          'Вы можете добровольно поддержать работу и развитие платформы.',
           style: AppTextStyles.body.copyWith(color: AppColors.inkSoft),
         ),
         const SizedBox(height: AppSizes.p20),
@@ -76,16 +75,17 @@ class SupportQrScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text('Отсканируйте QR-код', style: AppTextStyles.h2),
+              Text('Демо QR-код', style: AppTextStyles.h2),
               const SizedBox(height: AppSizes.p8),
               Text(
-                'Отсканируйте в приложении своего банка и введите любую сумму.',
+                'Демо QR-код: перевести по нему деньги пока нельзя. '
+                'Рабочий платёжный QR появится позже.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodySmallSoft,
               ),
               const SizedBox(height: AppSizes.p16),
               Semantics(
-                label: 'QR-код для поддержки Ulush',
+                label: 'Демо QR-код для поддержки Ulush',
                 child: QrImageView(
                   data: _supportQrData,
                   size: 220,

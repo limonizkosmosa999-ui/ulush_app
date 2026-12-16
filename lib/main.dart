@@ -12,6 +12,7 @@ import 'logic/notifications/notifications_cubit.dart';
 import 'layout/session_home.dart';
 import 'screens/splash/splash_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
+import 'screens/auth/auth_screen.dart';
 import 'screens/auth/password_reset_screen.dart';
 import 'core/services/clear_auth_url_stub.dart'
     if (dart.library.js_interop) 'core/services/clear_auth_url_web.dart';
@@ -31,7 +32,11 @@ void main() async {
       'SUPABASE_PUBLISHABLE_KEY',
       defaultValue: 'sb_publishable_xIAMd1KeKOayRjoYpLI0Iw_p1C9brtq',
     ),
-    authOptions: const FlutterAuthClientOptions(detectSessionInUri: !kIsWeb),
+    authOptions: const FlutterAuthClientOptions(
+      detectSessionInUri: !kIsWeb,
+      // PKCE ломает ссылки из писем, открытые не в том браузере, где их запросили.
+      authFlowType: AuthFlowType.implicit,
+    ),
   );
 
   var recoveryLink = false;
@@ -53,10 +58,14 @@ void main() async {
         recoveryLink = response.redirectType == 'passwordRecovery' ||
             response.redirectType == 'recovery';
       } on AuthException catch (error) {
-        debugPrint('Authentication link failed: ${error.code}');
-        callbackError =
-            'Ссылка недействительна или истекла, либо нет соединения. '
-            'Запросите новое письмо и откройте его в том же браузере.';
+        debugPrint(
+            'Authentication link failed: ${error.code} ${error.statusCode}');
+        callbackError = initialUri.queryParameters['reset'] == '1'
+            ? 'Не удалось открыть ссылку восстановления. Запросите новое '
+                'письмо и используйте ссылку из последнего.'
+            : 'Не удалось войти по ссылке. Возможно, почта уже подтверждена: '
+                'попробуйте войти с паролем. Если не получится, '
+                'зарегистрируйтесь ещё раз, чтобы получить новое письмо.';
       } finally {
         clearAuthUrl();
       }
@@ -128,9 +137,9 @@ class UlushApp extends StatelessWidget {
                             onPressed: () =>
                                 Navigator.of(context).pushReplacement(
                               MaterialPageRoute<void>(
-                                  builder: (_) => const SessionHome()),
+                                  builder: (_) => const AuthScreen()),
                             ),
-                            child: const Text('На главную'),
+                            child: const Text('Войти'),
                           ),
                         ]),
                       )))))
